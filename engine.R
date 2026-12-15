@@ -35,8 +35,8 @@ VO2_RCP <- NULL             # e.g. 3.10
 AUTO_THRESHOLDS <- TRUE     # FALSE = only use the values you enter above
 
 
-# Training zones are reported as heart rates: the three-domain and five-zone
-# models when VT1 and VT2 are set, a two-zone model split at VT2 when only VT2
+# Training zones are reported as heart rates: the three-domain model when
+# VT1 and VT2 are set, a two-zone model split at VT2 when only VT2
 # is set, and the Fatmax (fat-burning) zone.
 
 # Fat metabolism
@@ -633,13 +633,6 @@ if (!is.null(VO2_GET) || !is.null(VO2_RCP)) {
 
 # Training zones as heart rates. Three-zone model (Jamnick et al., 2020):
 # moderate below the GET, heavy from the GET to the RCP, severe above the RCP.
-# Five-zone model, as in whippr: the moderate and severe domains are each split
-# in two. whippr splits them by work rate, which a treadmill test does not have,
-# so here zone 2 starts at the VO2 75% of the way from the baseline VO2 to the
-# GET (the VO2 of 75% of the GET work rate, if VO2 rises in line with work rate
-# below the GET), and zone 5 starts halfway between the heart rate at the RCP
-# and the peak heart rate. Both splits are conventions, not physiological
-# markers; whippr gives no VO2 or heart rate for the zone 4 to 5 boundary.
 base_rows <- clean$protocol_phase == "baseline" & !clean$outlier & clean[[time_col]] > -60
 vo2_base  <- mean(clean[[COLS$vo2]][base_rows], na.rm = TRUE)
 rer_at    <- function(v) { i <- idx_at(v); if (is.na(v) || is.na(i) || !has("rer")) NA else sec[[COLS$rer]][i] }
@@ -651,8 +644,6 @@ kcal_at   <- function(v) {
 mets_of <- function(v) if (is.null(BODY_MASS_KG)) NA else to_mlkg(v) / 3.5
 
 use3 <- c("Base endurance, recovery, warm-up", "Tempo and threshold work", "Intervals (minutes)")
-use5 <- c("Recovery, warm-up, cool-down", "Endurance (most volume)", "Tempo",
-          "Intervals above VT2", "Short intervals near VO2peak")
 use2 <- c("Continuous endurance and tempo work", "Intervals above VT2")
 
 make_zones <- function(model) {
@@ -675,20 +666,12 @@ make_zones <- function(model) {
     z("Zone 2+", "Above VT1", "Heavy and severe (VT2 not identified)", "Enter VO2_RCP to separate heavy and severe",
       hr_get, hr_peak, VO2_GET, peak$vo2max_absolute)))
   hr_rcp <- hr_at(VO2_RCP)
-  if (model == 3) return(rbind(
+  if (model == 3) rbind(
     z("Zone 1", "Moderate", "Moderate (< VT1)", use3[1], NA, hr_get, NA, VO2_GET),
     z("Zone 2", "Heavy", "Heavy (VT1–VT2)", use3[2], hr_get, hr_rcp, VO2_GET, VO2_RCP),
-    z("Zone 3", "Severe", "Severe (> VT2)", use3[3], hr_rcp, hr_peak, VO2_RCP, peak$vo2max_absolute)))
-  vo2_z2 <- vo2_base + 0.75 * (VO2_GET - vo2_base); hr_z2 <- hr_at(vo2_z2)
-  hr_z5 <- (hr_rcp + hr_peak) / 2
-  rbind(z("Zone 1", "Recovery", "Moderate (< VT1)", use5[1], NA, hr_z2, NA, vo2_z2),
-        z("Zone 2", "Endurance", "Moderate (< VT1)", use5[2], hr_z2, hr_get, vo2_z2, VO2_GET),
-        z("Zone 3", "Tempo", "Heavy (VT1–VT2)", use5[3], hr_get, hr_rcp, VO2_GET, VO2_RCP),
-        z("Zone 4", "Threshold to VO2peak", "Severe (> VT2)", use5[4], hr_rcp, hr_z5, VO2_RCP, NA),
-        z("Zone 5", "VO2peak", "Severe (> VT2)", use5[5], hr_z5, hr_peak, NA, peak$vo2max_absolute))
+    z("Zone 3", "Severe", "Severe (> VT2)", use3[3], hr_rcp, hr_peak, VO2_RCP, peak$vo2max_absolute)) else NULL
 }
-zones2 <- make_zones(2); zones3 <- make_zones(3); zones5 <- make_zones(5)
-if (!is.null(zones5) && nrow(zones5) < 5) zones5 <- NULL   # five zones need the RCP
+zones2 <- make_zones(2); zones3 <- make_zones(3)
 
 rng <- function(a, b, d = 0) {
   f <- function(x) formatC(x, format = "f", digits = d)
@@ -708,10 +691,9 @@ zone_table <- function(zones) {
                     METs = rng(vapply(vf, mets_of, numeric(1)), vapply(vt, mets_of, numeric(1)), 1),
                     `Energy (kcal/min)` = rng(kf, kt, 1),
                     Use = zones$Use, check.names = FALSE)
-  if (nrow(zones) == 5) out[5, c("VO2", "% of VO2peak", "METs", "Energy (kcal/min)")] <- "–"
   out
 }
-zone_tab2 <- zone_table(zones2); zone_tab3 <- zone_table(zones3); zone_tab5 <- zone_table(zones5)
+zone_tab2 <- zone_table(zones2); zone_tab3 <- zone_table(zones3)
 
 # Where each threshold lies on every axis that a figure uses
 thr_pts <- NULL
@@ -1173,7 +1155,6 @@ zone_fig <- function(zones, name, title) {
 }
 figs$zones2 <- zone_fig(zones2, "training_zones_2", "Two-zone model: below and above VT2")
 figs$zones3 <- zone_fig(zones3, "training_zones_3", "Three-zone model: exercise intensity domains")
-figs$zones5 <- zone_fig(zones5, "training_zones_5", "Five-zone model")
 
 # Fat and carbohydrate oxidation across the test
 sub_long <- rbind(data.frame(pct = bins$pct_peak, rate = bins$fat_oxidation, Substrate = "Fat"),
@@ -1402,7 +1383,7 @@ write_tab(participant_tab, "participant"); write_tab(test_tab, "test"); write_ta
 write_tab(peak_tab, "peak_values"); write_tab(avg_table, "vo2peak_by_averaging"); write_tab(ind_tab, "indices")
 write_tab(br_tab, "breathing_reserve"); write_tab(sub_tab, "substrate_energy"); write_tab(fat_tab, "fatmax_crossover")
 write_tab(ws_thr, "thresholds"); write_tab(auto_rows, "threshold_detection"); write_tab(norm_tab, "normative_comparison")
-write_tab(zone_tab2, "training_zones_2"); write_tab(zone_tab3, "training_zones_3"); write_tab(zone_tab5, "training_zones_5")
+write_tab(zone_tab2, "training_zones_2"); write_tab(zone_tab3, "training_zones_3")
 if (!is.null(sec_crit)) write_tab(as.data.frame(sec_crit), "secondary_criteria")
 
 
@@ -2039,11 +2020,7 @@ report <- tags$html(
         if (is.null(zone_tab3) && is.null(zone_tab2)) note(paste0("Zones need at least VT2. Enter ", paste(c(if (is.null(VO2_RCP)) "<code>VO2_RCP</code>", if (is.null(VO2_GET)) "<code>VO2_GET</code> (if identifiable)"), collapse = " and "), ".")),
         if (!is.null(zone_tab3)) tagList(
           tags$h3("Three-domain model"),
-          zone_html(zone_tab3, "Intensity domains (Jamnick et al., 2020)"), img(figs$zones3)),
-        if (!is.null(zone_tab5)) tagList(
-          tags$h3("Five-zone model"),
-          zone_html(zone_tab5, "Five zones (after Seiler, 2010)"), img(figs$zones5),
-          lead("The zone 1/2 and 4/5 boundaries are conventions, not physiological markers."))),
+          zone_html(zone_tab3, "Intensity domains (Jamnick et al., 2020)"), img(figs$zones3))),
 
       if (!is.null(interp)) panel("interp", "Interpretation",
         div(class = "note summary", HTML(interp$summary)),

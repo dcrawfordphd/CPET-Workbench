@@ -42,7 +42,7 @@ The analysis runs inside your browser through webR, a version of R that runs in 
 
 ### The test
 
-- **A treadmill test with 3-minute stages**, such as the Bruce protocol. The site assumes this protocol. Ramp protocols and cycle tests with a work rate need the R script with its settings changed (see *For instructors*).
+- **A treadmill test with 3-minute stages**, such as the Bruce protocol. The site assumes this protocol. Ramp protocols and cycle tests need the analysis rerun in R with different settings, so check with your instructor first.
 - **A standing baseline at the start of the file.** The page finds the start of exercise as the point where VO2 rises and stays above the first 30 seconds of the file. At least 30 seconds of quiet standing before the belt starts makes this reliable. If no start can be found, the page assumes 90 seconds of baseline.
 - **A maximal or near-maximal effort.** Peak values, percentile rankings, chronotropic measures and the interpretation all assume the test ended at volitional exhaustion. A submaximal test still produces a report. The report shows the usual indicators of a maximal effort (peak RER, percent of age-predicted maximal heart rate and a plateau in VO2) so you can judge the effort.
 
@@ -107,7 +107,7 @@ The thresholds are a starting point for your own reading. Always look at the thr
 | Ventilatory | Breathing reserve, VE/MVV, the VE/VCO2 slope, breathing pattern and tidal volume |
 | Metabolic (RER) | RER over the test, the point where RER crosses 1.0, and its distance from VT2 |
 | Fat oxidation | Fat and carbohydrate oxidation, the crossover point and Fatmax |
-| Training zones | Heart rate zones from the thresholds (three-domain and five-zone models, or two zones), plus the Fatmax zone |
+| Training zones | Heart rate zones from the thresholds (the three-domain model, or two zones when VT1 is not found), plus the Fatmax zone |
 | Interpretation | *CPET Assessment Workbench only* (see below) |
 | Data & methods | Data cleaning, settings, the methods used and references |
 
@@ -141,36 +141,3 @@ The interpretation follows fixed rules applied to the measured values. It is a s
 ## Intended use
 
 The CPET Workbench is a teaching tool for KIN 4870. It applies published methods and reference values to data collected in the Human Performance Lab. It is not a medical device, and its output is not a clinical diagnosis. Abnormal or unexpected findings in a real participant should be referred to a qualified clinician.
-
----
-
-## For instructors
-
-### Files in this repository
-
-| File | Purpose |
-|---|---|
-| `index.html` | The CPET Workbench page, with a copy of the analysis script built in |
-| `interpret.html` | The CPET Assessment Workbench page, with the interpretation turned on |
-| `engine.R` | The analysis script (R, whippr 1.0.0). Both pages load it. |
-| `index_template.html`, `build_index.R` | Used only to rebuild the two pages after the script changes |
-| `README.md` | This guide |
-| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
-
-### Publishing on GitHub Pages
-
-1. Upload all of the files above to the top level of a public repository.
-2. Open **Settings → Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
-3. After a minute or two the CPET Workbench is live at `https://YOURUSERNAME.github.io/REPOSITORY/`. The Assessment Workbench is the same address followed by `interpret.html`.
-
-### Updating the analysis
-
-Edit the R script, save it as `engine.R`, and upload it in place of the old file. The pages load the newest `engine.R` each time they open. To update the copy built into each page as well, run `build_index.R` in R in this folder and upload the new `index.html` and `interpret.html`.
-
-### Running the analysis in R
-
-`engine.R` is the same script as `whippr_treadmill_report.R`. Run in RStudio, it writes the same HTML report together with PNG figures and CSV tables. Section 0 of the script holds the settings the website cannot change, including the protocol and stage length, thresholds entered by hand, measured FEV1 or MVV, resting heart rate, and participant details.
-
-### Opening a page without GitHub
-
-`index.html` and `interpret.html` also work when opened straight from a folder (double-click the file). They then use the copy of the script built into the page. They still need an internet connection to download R.
