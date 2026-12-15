@@ -1,71 +1,176 @@
-# CPET Workbench (KIN 4870, Human Performance Lab, UCM)
+# CPET Workbench
 
-A web page that turns a breath-by-breath metabolic cart export into the full
-UCM CPET report. Students open the page, choose their CSV file, and receive
-the report in the browser, with buttons to download it as HTML or save it as
-a PDF.
+**KIN 4870 Applied Exercise Physiology, Human Performance Lab, University of Central Missouri**
 
-The analysis is the same R script used in the lab (`engine.R`, a copy of
-`whippr_treadmill_report.R`). It runs inside the student's browser through
-webR (R compiled to WebAssembly), so the data file never leaves the student's
-computer and no server is needed.
+The CPET Workbench turns the breath-by-breath export from a metabolic cart into a complete cardiopulmonary exercise test (CPET) report. You upload one file, and the page finds the start of exercise, the peak values and the ventilatory thresholds, along with every measure used in the course worksheets. Nothing needs to be typed in.
 
-## Files
+There are two versions of the site.
+
+| Site | Address | What you get |
+|---|---|---|
+| **CPET Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/` | The CPET report, with results, figures and normative comparisons |
+| **CPET Assessment Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/interpret.html` | The same report, titled the CPET Interpretation and Prescription Report, with an added Interpretation tab |
+
+Your instructor will tell you which one an assignment calls for.
+
+---
+
+## How to use it
+
+1. Open the site in Chrome, Edge, Firefox or Safari on a laptop or desktop computer. Phones and tablets are not supported.
+2. Wait for the status line to read **Ready. Choose your cart file.** The first visit takes about a minute while the page downloads R and its packages. Later visits are faster.
+3. Click the upload box, or drag your file onto it.
+4. Wait while the analysis runs, usually about a minute. The progress bar shows each step.
+5. Read the report in the page. Each section of the report has its own tab across the top.
+6. Click **Download report (HTML)** to keep a copy, or **Print or save as PDF** to make a PDF. A downloaded HTML report opens in any browser, works offline and keeps its tabs.
+
+To analyze another file, choose it in the upload box. You do not need to reload the page.
+
+### Your data stays on your computer
+
+The analysis runs inside your browser through webR, a version of R that runs in web pages. Your file is never sent to a server, GitHub or anyone else. The only downloads are R and its packages, which the page fetches when it starts. If you close the page without downloading the report, the report is gone, and you would need to upload the file again.
+
+---
+
+## Data requirements
+
+### The file
+
+- **The breath-by-breath export straight from the cart.** Use the CSV file the cart wrote, unedited. Do not open it and re-save it in Excel first, because Excel changes the header rows that the page reads.
+- **File types.** CSV (`.csv`) or text (`.txt`) files work best. Excel files (`.xlsx`, `.xls`) can be read, but the participant details in the header are usually lost (see below).
+- **One test per file.** The file should run from the start of the standing baseline to the end of recovery.
+
+### The test
+
+- **A treadmill test with 3-minute stages**, such as the Bruce protocol. The site assumes this protocol. Ramp protocols and cycle tests with a work rate need the R script with its settings changed (see *For instructors*).
+- **A standing baseline at the start of the file.** The page finds the start of exercise as the point where VO2 rises and stays above the first 30 seconds of the file. At least 30 seconds of quiet standing before the belt starts makes this reliable. If no start can be found, the page assumes 90 seconds of baseline.
+- **A maximal or near-maximal effort.** Peak values, percentile rankings, chronotropic measures and the interpretation all assume the test ended at volitional exhaustion. A submaximal test still produces a report. The report shows the usual indicators of a maximal effort (peak RER, percent of age-predicted maximal heart rate and a plateau in VO2) so you can judge the effort.
+
+### Columns the page uses
+
+Column names are matched without regard to capital letters, spaces or units, and common names from other carts are recognized.
+
+| Need | Columns | Without them |
+|---|---|---|
+| **Required** | Time, VO2, VCO2, VE | The analysis stops with an error |
+| Strongly recommended | HR | No heart rate zones, O2 pulse, chronotropic measures or training prescription |
+| Recommended | RER, RR (breathing frequency), Vt (tidal volume), PetO2, PetCO2 | Fewer threshold markers and fewer ventilatory measures |
+| Optional | VO2/kg | Computed from body mass when missing |
+
+### Participant details in the file header
+
+The page reads these details from the lines above the data in the cart's export.
+
+| Detail | Used for |
+|---|---|
+| Age | Percentile rankings, predicted maximal heart rate, predicted O2 pulse, predicted FEV1 |
+| Sex | Percentile rankings, normative tables, predicted O2 pulse, predicted FEV1 |
+| Height (cm or in) | Predicted FEV1, and from it the estimated MVV and breathing reserve |
+| Body mass (kg or lb) | Relative VO2 (mL/kg/min) and METs |
+| Test date and name | The report heading |
+
+If a detail is missing, the measures that depend on it are shown as "–" and the rest of the report is unaffected. Make sure these details are entered in the cart software before the test.
+
+### Values the page estimates
+
+- **Lung function.** The page does not ask for measured spirometry. FEV1 is predicted from age, sex and height (GLI Global equations), and MVV is estimated as FEV1 × 35. Treat breathing reserve as an estimate.
+- **Resting heart rate.** This is taken as the median heart rate during the standing baseline, so heart rate reserve is based on a standing value.
+
+---
+
+## What the analysis does
+
+All of the following steps are automatic.
+
+1. **Cleans the data.** Outlying breaths are removed. Heart rate values of zero, dropouts from a chest strap that lost contact, and spikes are removed. The Data & methods tab shows what was removed.
+2. **Finds the start and end of exercise** from the VO2 signal.
+3. **Computes peak values** from the highest 30-second rolling average.
+4. **Finds the ventilatory thresholds.**
+   - *VT1 (gas exchange threshold)* from the V-slope, the ventilatory equivalent for O2 (VE/VO2) and the end-tidal O2 pressure (PetO2).
+   - *VT2 (respiratory compensation point)* from the ventilatory equivalent for CO2 (VE/VCO2), the end-tidal CO2 pressure (PetCO2) and VE against VCO2.
+   - A threshold is accepted only when at least two markers agree, and it is checked against the expected pattern, such as an isocapnic buffering period between the two thresholds.
+   - If VT1 cannot be identified, the report says so and uses a two-zone training model split at VT2.
+5. **Computes the course measures.** These include FRIEND percentiles, breathing reserve, the VE/VCO2 slope, O2 pulse and its pattern, chronotropic response, the point where RER crosses 1.0, time above VT2, fat and carbohydrate oxidation, Fatmax and the training zones.
+
+The thresholds are a starting point for your own reading. Always look at the threshold panels and decide whether you agree with them. Your instructor may ask you to defend or revise them.
+
+---
+
+## What is in the report
+
+| Tab | Contents |
+|---|---|
+| At a glance | Key results and test details on one page |
+| Fitness | Peak VO2 (absolute, relative, METs) and FRIEND percentile ranking |
+| Thresholds | VT1 and VT2, the marker panels used to find them, and their timing, VO2 and heart rate |
+| Cardiovascular | Heart rate response, chronotropic criteria, O2 pulse and its pattern |
+| Ventilatory | Breathing reserve, VE/MVV, the VE/VCO2 slope, breathing pattern and tidal volume |
+| Metabolic (RER) | RER over the test, the point where RER crosses 1.0, and its distance from VT2 |
+| Fat oxidation | Fat and carbohydrate oxidation, the crossover point and Fatmax |
+| Training zones | Heart rate zones from the thresholds (three-domain and five-zone models, or two zones), plus the Fatmax zone |
+| Interpretation | *CPET Assessment Workbench only* (see below) |
+| Data & methods | Data cleaning, settings, the methods used and references |
+
+### The Interpretation tab (CPET Assessment Workbench)
+
+The Assessment Workbench adds a rule-based interpretation of the results.
+
+- **Summary of fitness status** and a review of each system, with each measure rated as a Strength, Typical, an Area to improve, Check, or Data limitation.
+- **Areas to improve**, with the evidence behind each.
+- **A starting exercise prescription** with heart rate and RPE targets built from the person's own thresholds.
+- **A 12-week program** that starts conservatively and progresses week to week. It has lighter weeks in weeks 4, 8 and 12 and a retest at the end. Its phases are adapted from the threshold-anchored model of Weatherwax et al. (2024), with functional resistance training from week 4. Work marked "optional" can be replaced with an easy session.
+- **Recommended readings** chosen for the person's profile, each with a working DOI link.
+
+The interpretation follows fixed rules applied to the measured values. It is a structured first draft for learning, not a clinical judgment. Read it critically, check it against the figures, and be ready to explain where you agree or disagree.
+
+---
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| "R could not start" | Check the internet connection and reload. Campus or work networks sometimes block the sites that supply R (`webr.r-wasm.org`, `cran.r-universe.dev`, `repo.r-wasm.org`). Try another network or browser. |
+| "VO2, VCO2 and VE were not all found" | The file was probably re-saved in Excel or is not the breath-by-breath export. Export the file again from the cart and upload it unedited. |
+| Percentiles, METs or breathing reserve show "–" | Age, sex, height or body mass was missing from the file header. Enter them in the cart software and export again. |
+| No heart rate zones | The file has no heart rate column, or heart rate was lost for most of the test. |
+| A threshold looks wrong | Look at the threshold panels. The automatic choice can miss in noisy data. Discuss it with your instructor, who can rerun the analysis with the thresholds set by hand. |
+| The page stays on "Loading" | The first load can take up to two minutes on a slow connection. If it takes longer, reload the page. |
+
+---
+
+## Intended use
+
+The CPET Workbench is a teaching tool for KIN 4870. It applies published methods and reference values to data collected in the Human Performance Lab. It is not a medical device, and its output is not a clinical diagnosis. Abnormal or unexpected findings in a real participant should be referred to a qualified clinician.
+
+---
+
+## For instructors
+
+### Files in this repository
 
 | File | Purpose |
 |---|---|
-| `index.html` | The upload page for the CPET report, with a copy of the analysis script built in |
-| `interpret.html` | The CPET Assessment Workbench: the same page, whose report (the CPET Interpretation and Prescription Report) adds an Interpretation tab with fitness status, a system review, areas to improve, a starting prescription, a 12-week program and recommended readings |
-| `engine.R` | The analysis script (whippr 1.0.0) |
-| `index_template.html`, `build_index.R` | Used to rebuild `index.html` after the script changes |
+| `index.html` | The CPET Workbench page, with a copy of the analysis script built in |
+| `interpret.html` | The CPET Assessment Workbench page, with the interpretation turned on |
+| `engine.R` | The analysis script (R, whippr 1.0.0). Both pages load it. |
+| `index_template.html`, `build_index.R` | Used only to rebuild the two pages after the script changes |
+| `README.md` | This guide |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
-## Publish on GitHub Pages
+### Publishing on GitHub Pages
 
-1. Create a new public repository on GitHub (for example, `cpet-report`).
-2. Upload `index.html`, `interpret.html`, `engine.R`, `README.md` and `.nojekyll` to the top
-   level of the repository (Add file, Upload files, Commit).
-3. Open Settings, then Pages. Under "Build and deployment", set Source to
-   "Deploy from a branch", choose the `main` branch and the `/ (root)` folder,
-   and save.
-4. After a minute or two, the page is live at
-   `https://<your-user-name>.github.io/cpet-report/`, and the interpretation
-   version at `https://<your-user-name>.github.io/cpet-report/interpret.html`.
-   Post whichever link fits the assignment.
+1. Upload all of the files above to the top level of a public repository.
+2. Open **Settings → Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
+3. After a minute or two the CPET Workbench is live at `https://YOURUSERNAME.github.io/REPOSITORY/`. The Assessment Workbench is the same address followed by `interpret.html`.
 
-## Opening the page without GitHub
+### Updating the analysis
 
-`index.html` also works when opened straight from a folder on your computer
-(double-click it). Browsers do not let a page opened that way read the
-`engine.R` file beside it, so the page then uses the copy of the script built
-into it. It still needs an internet connection to download R and the
-packages.
+Edit the R script, save it as `engine.R`, and upload it in place of the old file. The pages load the newest `engine.R` each time they open. To update the copy built into each page as well, run `build_index.R` in R in this folder and upload the new `index.html` and `interpret.html`.
 
-## Updating the analysis
+### Running the analysis in R
 
-Edit the R script as usual, save it as `engine.R`, and upload it to the
-repository in place of the old one. On GitHub Pages the page loads the newest
-`engine.R` each time it opens. To update the built-in copy as well, run
-`build_index.R` in this folder and upload the new `index.html` and `interpret.html`. Settings at the top of the script (stage length,
-institution name, averaging window) apply to every student's report.
+`engine.R` is the same script as `whippr_treadmill_report.R`. Run in RStudio, it writes the same HTML report together with PNG figures and CSV tables. Section 0 of the script holds the settings the website cannot change, including the protocol and stage length, thresholds entered by hand, measured FEV1 or MVV, resting heart rate, and participant details.
 
-## What students should know
+### Opening a page without GitHub
 
-- Use a current version of Chrome, Edge, Firefox or Safari on a laptop or
-  desktop computer.
-- The first visit takes about a minute while R and the packages load. The
-  analysis itself takes one to three minutes. Later visits load faster.
-- Upload the cart's breath-by-breath export (CSV), unedited.
-- Everything is automatic: the start of exercise, the thresholds and the
-  training zones. When the gas exchange threshold cannot be identified, the
-  report uses a two-zone model split at the respiratory compensation point.
-
-## Requirements and limits
-
-- The page downloads webR from `webr.r-wasm.org` and the R packages from
-  `cran.r-universe.dev` (whippr 1.0.0) and `repo.r-wasm.org`. If a campus
-  network blocks those sites, the page cannot start.
-- The CSV must use the column names of the lab's cart export (TIME, VO2,
-  VCO2, VE, HR, RER, RR, Vt, PetO2, PetCO2, VO2/kg).
-- Running the script in RStudio gives the same report, plus PNG figures and
-  CSV tables in a folder.
+`index.html` and `interpret.html` also work when opened straight from a folder (double-click the file). They then use the copy of the script built into the page. They still need an internet connection to download R.
