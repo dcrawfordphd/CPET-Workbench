@@ -124,6 +124,8 @@ INTERPRET <- FALSE
 WORKBENCH_VERSION <- "1.0"
 GUIDE_URL   <- NULL        # web address of the guide (logic.html); the website fills this in, and it adds a button to the report
 LAB_NAME    <- NULL        # optional: a lab or practice name to print under the report title
+TABS_SHOWN  <- NULL        # tabs to include, e.g. c("fitness", "thresholds", "zones", "data"); NULL shows them all
+STAGE_LABEL <- NULL        # optional label for a staged version, e.g. "Week 2: Performance lens"
 
 # Participant. NULL = read from the file header.
 AGE <- NULL; SEX <- NULL; HEIGHT_CM <- NULL; BODY_MASS_KG <- NULL; TEST_DATE <- NULL
@@ -1179,6 +1181,7 @@ for (i in seq_along(pw)) {
 figs$wasserman <- save_fig(pw, "wasserman_9_panel", 12, 10)
 
 # Training zones: heart rate across the test over the zone bands
+show_fat <- is.null(TABS_SHOWN) || "fat" %in% TABS_SHOWN   # the Fatmax zone appears once fat oxidation is unlocked
 zone_fig <- function(zones, name, title) {
   if (is.null(zones)) return(NULL)
   n <- nrow(zones)
@@ -1210,9 +1213,9 @@ zone_fig <- function(zones, name, title) {
     scale_x_continuous(expand = expansion(mult = c(0.01, 0.34))) +
     coord_cartesian(ylim = c(ylo, yhi), clip = "off") +
     labs(x = "Time into the test (min)", y = "Heart rate (bpm)", title = title,
-         subtitle = "Heart rate across the test (30-s rolling averages); colored dashes: thresholds; brown dashed box: Fatmax zone") +
+         subtitle = paste0("Heart rate across the test (30-s rolling averages); colored dashes: thresholds", if (show_fat) "; brown dashed box: Fatmax zone" else "")) +
     theme_whippr()
-  if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {   # Fatmax band (heart rates within 10% of the MFO)
+  if (show_fat && !is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {   # Fatmax band (heart rates within 10% of the MFO)
     fz_lo <- if (is.finite(fat_zone$hr_lo)) fat_zone$hr_lo else ylo
     p <- p + annotate("rect", xmin = -Inf, xmax = Inf, ymin = fz_lo, ymax = fat_zone$hr_hi, fill = NA,
                       colour = WB[["black"]], linetype = "longdash", linewidth = 0.6) +
@@ -2091,7 +2094,8 @@ tab_js <- "
 tabs <- c(glance = "At a glance", fitness = "Fitness", thresholds = "Thresholds", cardio = "Cardiovascular",
           vent = "Ventilatory", rer = "Metabolic (RER)", fat = "Fat oxidation", zones = "Training zones",
           if (!is.null(interp)) c(interp = "Interpretation", plan = "Weekly plan"), data = "Data & methods")
-panel <- function(id, title, ...) div(class = "tab-panel", id = id, tags$h2(title), ...)
+if (!is.null(TABS_SHOWN)) tabs <- tabs[names(tabs) %in% TABS_SHOWN]     # staged versions show only the unlocked tabs
+panel <- function(id, title, ...) if (!id %in% names(tabs)) NULL else div(class = "tab-panel", id = id, tags$h2(title), ...)
 lead <- function(...) tags$p(class = "lead", HTML(paste0(...)))
 
 report <- tags$html(
@@ -2099,7 +2103,8 @@ report <- tags$html(
             tags$title(paste(if (is.null(interp)) "CPET report:" else "CPET Interpretation and Prescription Report:", participant)), tags$style(HTML(css))),
   tags$body(
     div(class = "bar",
-        div(class = "org", paste0("CPET Workbench", if (!is.null(LAB_NAME) && nzchar(LAB_NAME)) paste0(" · ", LAB_NAME) else "")),
+        div(class = "org", paste0("CPET Workbench", if (!is.null(STAGE_LABEL) && nzchar(STAGE_LABEL)) paste0(" · ", STAGE_LABEL) else "",
+                                  if (!is.null(LAB_NAME) && nzchar(LAB_NAME)) paste0(" · ", LAB_NAME) else "")),
         tags$h1(if (is.null(interp)) "Cardiopulmonary Exercise Test and Exercise Prescription" else
           "CPET Interpretation and Prescription Report"),
         div(class = "who", paste0(participant, " · ", TEST_DATE, " · ", PROTOCOL_NAME)),
@@ -2174,7 +2179,7 @@ report <- tags$html(
       panel("zones", "Training zones",
         lead("Zone boundaries are the heart rates at which VO2 reached each threshold (30-s rolling averages). ",
              "Heart rate drifts upward during steady exercise (Zuccarelli et al., 2018)."),
-        if (!is.null(fat_zone_tab)) HTML(wb_gt(fat_zone_tab, "Fat-burning zone (Fatmax band)", NA)),
+        if (show_fat && !is.null(fat_zone_tab)) HTML(wb_gt(fat_zone_tab, "Fat-burning zone (Fatmax band)", NA)),
         if (!is.null(zone_tab2)) tagList(
           tags$h3("Two-zone model"),
           lead("VT1 was not identifiable, so the zones split at VT2, the boundary between the heavy and severe domains (Jamnick et al., 2020; Keir et al., 2022)."),
@@ -2354,7 +2359,7 @@ if (interactive() && !in_browser) utils::browseURL(report_file)</script>
       const out = await rCapture(`
         setwd("${dir}"); unlink("report", recursive = TRUE)
         .env <- new.env()
-        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = FALSE, GUIDE_URL = ${JSON.stringify(new URL("logic.html", location.href).href)}), envir = .env)
+        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = FALSE, TABS_SHOWN = NULL, STAGE_LABEL = NULL, GUIDE_URL = ${JSON.stringify(new URL("logic.html", location.href).href)}), envir = .env)
         .res <- tryCatch({
           withCallingHandlers(sys.source("engine.R", envir = .env, keep.source = FALSE),
                               warning = function(w) invokeRestart("muffleWarning"))

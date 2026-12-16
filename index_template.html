@@ -150,7 +150,7 @@
       const out = await rCapture(`
         setwd("${dir}"); unlink("report", recursive = TRUE)
         .env <- new.env()
-        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = @@INTERPRET@@, GUIDE_URL = ${JSON.stringify(new URL("logic.html", location.href).href)}), envir = .env)
+        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = @@INTERPRET@@, TABS_SHOWN = @@TABS@@, STAGE_LABEL = @@STAGE@@, GUIDE_URL = ${JSON.stringify(new URL("logic.html", location.href).href)}), envir = .env)
         .res <- tryCatch({
           withCallingHandlers(sys.source("engine.R", envir = .env, keep.source = FALSE),
                               warning = function(w) invokeRestart("muffleWarning"))
