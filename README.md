@@ -15,16 +15,16 @@ Use the CPET Workbench for the results alone, and the CPET Assessment Workbench 
 
 ### Staged versions for teaching
 
-Four more pages run the same analysis but show only some of the report's tabs. Each week adds tabs, so students meet each part of the analysis as the course reaches it.
+Four more pages run the same analysis but show only some of the report's tabs. Each lens adds tabs, so students meet each part of the analysis as the course reaches it.
 
 | Page | Address | Tabs shown |
 |---|---|---|
-| **Week 2: Performance lens** | [week2.html](https://dcrawfordphd.github.io/CPET-Workbench/week2.html) | Fitness, Thresholds, Training zones, Data & methods |
-| **Week 3: Cardiovascular lens** | [week3.html](https://dcrawfordphd.github.io/CPET-Workbench/week3.html) | Week 2 tabs plus Cardiovascular |
-| **Week 4: Ventilatory lens** | [week4.html](https://dcrawfordphd.github.io/CPET-Workbench/week4.html) | Week 3 tabs plus Ventilatory |
-| **Week 5: Metabolic lens** | [week5.html](https://dcrawfordphd.github.io/CPET-Workbench/week5.html) | Week 4 tabs plus Metabolic (RER) and Fat oxidation |
+| **Lens 1: Performance** | [lens1.html](https://dcrawfordphd.github.io/CPET-Workbench/lens1.html) | Fitness, Thresholds, Training zones, Data & methods |
+| **Lens 2: Cardiovascular** | [lens2.html](https://dcrawfordphd.github.io/CPET-Workbench/lens2.html) | Lens 1 tabs plus Cardiovascular |
+| **Lens 3: Ventilatory** | [lens3.html](https://dcrawfordphd.github.io/CPET-Workbench/lens3.html) | Lens 2 tabs plus Ventilatory |
+| **Lens 4: Metabolic** | [lens4.html](https://dcrawfordphd.github.io/CPET-Workbench/lens4.html) | Lens 3 tabs plus Metabolic (RER) and Fat oxidation |
 
-The Fatmax zone appears on the training-zones figure and table only in the Week 5 version, when fat oxidation is taught. The At a glance tab, which summarizes every part of the test, appears only in the full CPET Workbench. The settings that control this are `TABS_SHOWN` and `STAGE_LABEL` in `engine.R`, and `build_index.R` builds the four pages.
+The Fatmax zone appears on the training-zones figure and table only in the Lens 4 version, when fat oxidation is taught. The At a glance tab, which summarizes every part of the test, appears only in the full CPET Workbench. The settings that control this are `TABS_SHOWN` and `STAGE_LABEL` in `engine.R`, and `build_index.R` builds the four pages.
 
 ---
 
@@ -187,7 +187,7 @@ Crawford, D. A. (2026). *CPET Workbench* (Version 1.0) [Computer software]. http
 
 ### License
 
-- **Code** (`engine.R`, `build_index.R`, `index_template.html`, and the code in `index.html`, `interpret.html` and the `week` pages) is released under the MIT License. See `LICENSE`.
+- **Code** (`engine.R`, `build_index.R`, `index_template.html`, and the code in `index.html`, `interpret.html` and the `lens` pages) is released under the MIT License. See `LICENSE`.
 - **Interpretation text and rules** (the guide in `logic.html`, the wording of the reports, the rating rules, the Workbench indices, the exercise prescription and the 12-week program logic) are released under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See `LICENSE-CONTENT.md`.
 
 The whippr package, webR and the other R packages the site loads keep their own licenses.

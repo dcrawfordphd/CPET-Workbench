@@ -1,7 +1,7 @@
 ## Rebuild the web pages with the current engine.R built in:
 ##   index.html      the CPET report
 ##   interpret.html  the same report plus the Interpretation tab
-##   week2-5.html    staged versions of the CPET report for Unit 1
+##   lens1-4.html    staged versions of the CPET report for Unit 1
 ## Needed only for copies opened from a folder on your computer; on GitHub
 ## Pages both pages read engine.R directly. Run from this folder.
 tpl <- readLines("index_template.html", warn = FALSE, encoding = "UTF-8")
@@ -20,22 +20,22 @@ build <- function(out, title, interpret, note, tag, tabs = "NULL", stage = "NULL
   writeLines(c(t[seq_len(i - 1)], e, t[-seq_len(i)]), out, useBytes = TRUE)
   message(out, " rebuilt with the current engine.R")
 }
-# Staged versions for Unit 1: each week unlocks the tabs that week's worksheet needs
+# Staged versions for Unit 1: each lens unlocks the tabs that lens needs
 stages <- list(
-  list(file = "week2.html", label = "Week 2: Performance lens", tabs = c("fitness", "thresholds", "zones", "data"),
+  list(file = "lens1.html", label = "Lens 1: Performance", tabs = c("fitness", "thresholds", "zones", "data"),
        note = "Fitness, Thresholds and Training zones"),
-  list(file = "week3.html", label = "Week 3: Cardiovascular lens", tabs = c("fitness", "thresholds", "zones", "cardio", "data"),
+  list(file = "lens2.html", label = "Lens 2: Cardiovascular", tabs = c("fitness", "thresholds", "zones", "cardio", "data"),
        note = "Fitness, Thresholds, Training zones and Cardiovascular"),
-  list(file = "week4.html", label = "Week 4: Ventilatory lens", tabs = c("fitness", "thresholds", "zones", "cardio", "vent", "data"),
+  list(file = "lens3.html", label = "Lens 3: Ventilatory", tabs = c("fitness", "thresholds", "zones", "cardio", "vent", "data"),
        note = "Fitness, Thresholds, Training zones, Cardiovascular and Ventilatory"),
-  list(file = "week5.html", label = "Week 5: Metabolic lens", tabs = c("fitness", "thresholds", "zones", "cardio", "vent", "rer", "fat", "data"),
+  list(file = "lens4.html", label = "Lens 4: Metabolic", tabs = c("fitness", "thresholds", "zones", "cardio", "vent", "rer", "fat", "data"),
        note = "every analysis tab, including Metabolic and Fat oxidation"))
 for (st in stages)
   build(st$file, paste0("CPET Workbench · ", sub(":.*", "", st$label)), "FALSE",
-        paste0(" This version shows ", st$note, ". More tabs unlock in later weeks."),
-        paste0("Unit 1 · ", sub("^[^:]*: ", "", st$label)),
+        paste0(" This version shows ", st$note, ". More tabs unlock with each lens."),
+        paste0("Unit 1 · ", sub("^[^:]*: ", "", st$label), " lens"),
         tabs = paste0("c(", paste0('"', st$tabs, '"', collapse = ", "), ")"),
-        stage = paste0('"', st$label, '"'))
+        stage = paste0('"', st$label, ' lens"'))
 build("index.html", "CPET Workbench", "FALSE", "", "Cardiopulmonary Exercise Test Analysis")
 build("interpret.html", "CPET Assessment Workbench", "TRUE",
       " The report adds an Interpretation tab with areas to improve, a starting prescription, a 12-week program and readings, and a Weekly plan tab.",
