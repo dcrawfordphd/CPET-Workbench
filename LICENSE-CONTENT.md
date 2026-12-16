@@ -13,6 +13,6 @@ were made.
 
 Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
 
-Suggested credit: Crawford, D. A. (2026). CPET Workbench (Version 1.0) [Computer software].
+Suggested credit: Crawford, D. A. (2026). CPET Workbench (Version 1.0) [Computer software]. https://dcrawforducm.github.io/CPET-Workbench/
 
 The software code is licensed separately under the MIT License (see LICENSE).

@@ -123,11 +123,11 @@ The Assessment Workbench adds a rule-based interpretation of the results.
 - **Summary of fitness status** and a review of each system, with each measure rated as a Strength, Typical, an Area to improve, Check, or Data limitation.
 - **Areas to improve**, with the evidence behind each.
 - **A starting exercise prescription** with heart rate and RPE targets built from the person's own thresholds.
-- **A 12-week program built from the test.** The fitness band sets the training days (3 to 5 a week), and the test's needs decide what each day holds.
-  - **Interval weight training from week 1.** Each session pairs a lower-body and an upper-body barbell lift, one push and one pull (Romanian deadlift with bench press, or back squat with bent-over row, alternating). Each lift goes straight into a short treadmill piece, followed by an accessory circuit.
+- **A 12-week program built from the test.** The fitness band sets the training days (3 to 5 a week, two of them interval weight training, as O'Shea recommended), and the test's needs decide what each day holds.
+  - **Interval weight training from week 1.** Each session pairs a lower-body and an upper-body barbell lift, one push and one pull (Romanian deadlift with bench press, or back squat with bent-over row, alternating). Each lift is its own block (after O'Shea, 1987): every set goes straight into a short treadmill piece, recovery walking lasts until heart rate falls to the top of the person's Fatmax zone, the second lift's block follows after 3 minutes of easy walking, and an accessory circuit, each round ending with 2 minutes on the treadmill, finishes the session.
   - **Three session types.** Base sessions stay below VT1 (weeks 1 to 4 for everyone). Endurance sessions sit between VT1 and VT2 (pieces of 2 to 3 minutes). Lactic sessions go above VT2 (20 to 45 seconds with at least three times as much easy recovery).
   - **Easy aerobic days** in the Fatmax zone, starting at 15 to 20 minutes and building to 30 to 40.
-  - Weeks 4, 8 and 12 are lighter, no session runs longer than 45 minutes, one barbell is enough, and the program ends with a retest.
+  - Weeks 4, 8 and 12 are lighter, no interval weight training session runs longer than about 50 minutes, one barbell is enough, and the program ends with a retest.
 - **Recommended readings** chosen for the person's profile, each with a working DOI link.
 
 The interpretation follows fixed rules applied to the measured values. It is a structured first draft for learning, not a clinical judgment. Read it critically, check it against the figures, and be ready to explain where you agree or disagree.
