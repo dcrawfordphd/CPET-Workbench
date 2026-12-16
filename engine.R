@@ -56,6 +56,7 @@ INTERPRET <- FALSE
 
 # Report heading
 WORKBENCH_VERSION <- "1.0"
+GUIDE_URL   <- NULL        # web address of the guide (logic.html); the website fills this in, and it adds a button to the report
 LAB_NAME    <- NULL        # optional: a lab or practice name to print under the report title
 
 # Participant. NULL = read from the file header.
@@ -1658,152 +1659,169 @@ if (isTRUE(INTERPRET)) {
   if (is.finite(thr_hi) && thr_hi - thr_lo < 4) thr_hi <- min(hr_vt2, thr_lo + 4)
   easy_hi <- if (is.finite(hr_vt1)) hr_vt1 - 10 else if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) fat_zone$hr_hi else NA
   fit_lvl  <- if (low_band) "low" else if (high_band) "high" else "typical"
-  low      <- fit_lvl == "low"
-  easy0    <- c(low = 20, typical = 25, high = 30)[[fit_lvl]]    # min per session in week 1 (3 sessions)
-  wk_cap   <- if (low) 120 else 150                              # weekly aerobic minutes are not raised past this
+  low      <- fit_lvl == "low"; high <- fit_lvl == "high"
   ses_cap  <- if (low) 40 else 45                                # longest single session
   rnd5     <- function(x) 5 * round(x / 5)
   hr_txt   <- function(lo, hi) if (is.finite(lo) && is.finite(hi)) paste0(fmt0(lo), "–", fmt0(hi), " bpm") else
     if (is.finite(hi)) paste0("< ", fmt0(hi), " bpm") else "by RPE"
   thr_hr   <- if (is.finite(thr_hi)) hr_txt(thr_lo, thr_hi) else NA
-  # Interval weight training (after O'Shea, 1987): each main lift is followed
-  # straight away by a short cardio piece. Endurance days put the piece in the
-  # heavy domain (VT1 to VT2); lactic days put it in the severe domain (above
-  # VT2). The Workbench flags decide which day comes more often: RER 1.0 after VT2
-  # (lactate metabolism) favors endurance days, a short time above VT2
-  # (anaerobic capacity) favors lactic days.
+  mod_hr   <- if (is.finite(easy_hi)) paste0("< ", fmt0(easy_hi), " bpm") else "by RPE"
+  fat_hr   <- NA_character_
+  if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {
+    fz_hi <- if (is.finite(easy_hi)) min(fat_zone$hr_hi, easy_hi) else fat_zone$hr_hi
+    fat_hr <- if (is.finite(fat_zone$hr_lo) && fat_zone$hr_lo < fz_hi - 5) paste(hr_txt(fat_zone$hr_lo, fz_hi), "(Fatmax zone)") else paste("<", fmt0(fz_hi), "bpm (Fatmax zone)")
+  }
+  easy_tgt <- if (!is.na(fat_hr)) fat_hr else if (is.finite(easy_hi)) paste0("< ", fmt0(easy_hi - 10), " bpm") else "RPE 2–3"
+
+  # What this test says the person needs. Each need changes the plan:
+  #   fitness band   -> training days per week and starting doses
+  #   base need      -> lighter (base) interval weight training kept longer
+  #   e_pri / l_pri  -> which harder interval weight training day comes more often
+  base_need <- low || (!is.null(vt1) && vt1$pct < vt1_ref[1] - vt1_ref[2]) || (!is.null(fm_row) && nrow(fm_row) && fm_row$pct[1] < 40)
   e_pri <- buffer_area && !anaer_area; l_pri <- anaer_area && !buffer_area
-  day_type <- if (e_pri) c(`5` = "E", `6` = "E", `7` = "L", `8` = "E", `9` = "E", `10` = "L", `11` = "E") else
-    if (l_pri) c(`5` = "E", `6` = "L", `7` = "L", `8` = "E", `9` = "L", `10` = "L", `11` = "E") else
-    c(`5` = "E", `6` = "L", `7` = "E", `8` = "L", `9` = "E", `10` = "L", `11` = "E")
+  if (is.na(thr_hr)) { e_pri <- FALSE }
+
+  # Training days. Interval weight training (IWT) days never fall on consecutive days.
+  week_days <- function(w) {
+    if (w <= 4) { if (high) c(Mon = "IWT", Tue = "Easy", Thu = "IWT", Sat = "Easy") else c(Mon = "IWT", Wed = "Easy", Fri = "IWT") }
+    else if (w == 12) { if (high) c(Mon = "IWT", Tue = "Easy", Thu = "Easy", Sat = "Retest") else c(Mon = "IWT", Wed = "Easy", Sat = "Retest") }
+    else if (high) c(Mon = "IWT", Tue = "Easy", Wed = "IWT", Fri = "IWT", Sat = "Easy")
+    else if (low) c(Mon = "IWT", Wed = "Easy", Fri = "IWT", Sat = "Optional")
+    else c(Mon = "IWT", Tue = "Easy", Thu = "IWT", Sat = "Easy")
+  }
+  # IWT session types by week: B = base (below VT1), E = endurance (VT1 to VT2), L = lactic (above VT2)
+  iwt_types <- function(w, n) {
+    if (w <= 4 || w == 12) return(rep("B", n))
+    s1 <- if (l_pri) "L" else "E"
+    s2 <- if (w == 5 || w == 8 || (base_need && w <= 8)) "B" else if (e_pri) (if (w %in% c(7, 10)) "L" else "E") else if (l_pri) "E" else "L"
+    if (is.na(thr_hr)) { s1 <- if (s1 == "E") "B" else s1; s2 <- if (s2 == "E") "B" else s2 }
+    tp <- c(s1, s2)
+    if (n == 2 && w %% 2 == 0) tp <- rev(tp)       # both lift pairs meet both session types
+    c(tp, rep("B", max(0, n - 2)))[seq_len(n)]
+  }
   e_piece <- function(w) if (w <= 6) 2 else if (low) 2.5 else if (w >= 10 && e_pri) 4 else 3
+  b_piece <- function(w) if (w <= 2 || w == 12) 2 else 3
   e_rest  <- if (low) 2 else 1
   l_dose  <- function(w) if (w <= 7) c(4, 20) else if (w == 8) c(4, 30) else if (w == 9 || low) c(6, 30) else c(6, 45)
   l_rest  <- if (low) 3 else 2
-  # The test stage that matches each day, for setting the treadmill (staged protocols)
+  pct5    <- function(w, base) base + 5 * min(3, max(0, (w - 4) %/% 2))
+  e_start <- if (low) 15 else 20; e_cap <- c(low = 30, typical = 35, high = 40)[[fit_lvl]]
+  easy_len <- function(w) if (w == 12) e_start + 5 else if (w %in% c(4, 8)) max(e_start, easy_len(w - 1) - 5) else min(e_cap, e_start + 5 * ((w - 1) %/% 2))
+
+  # Test stages that match each zone, for setting the treadmill (staged protocols)
   stage_of <- function(t) if (PROTOCOL_TYPE == "step" && is.finite(t)) floor(t / STAGE_LENGTH) + 1 else NA
   top_stage <- stage_of(test_end_s)
   st_v1 <- if (!is.null(vt1)) stage_of(vt1$t) else NA; st_v2 <- if (!is.null(vt2)) stage_of(vt2$t) else NA
   st_e <- if (!is.null(vt1) && !is.null(vt2)) stage_of((vt1$t + vt2$t) / 2) else if (!is.null(vt2)) stage_of(vt2$t - 60) else st_v1
-  if (is.finite(st_e) && is.finite(st_v2) && st_e >= st_v2) st_e <- max(st_v2 - 1, if (is.finite(st_v1)) st_v1 else 1)   # keep it below the stage where VT2 fell
+  if (is.finite(st_e) && is.finite(st_v2) && st_e >= st_v2) st_e <- max(st_v2 - 1, if (is.finite(st_v1)) st_v1 else 1)
   st_l <- if (is.finite(st_v2)) (if (is.finite(top_stage) && st_v2 + 1 <= top_stage) st_v2 + 1 else st_v2) else NA
   if (is.finite(st_e) && is.finite(st_l) && st_e >= st_l) st_e <- NA
-  st_e_txt <- if (is.finite(st_e)) sprintf("; about the speed and grade of stage %d of this test", st_e) else ""
-  st_l_txt <- if (is.finite(st_l)) sprintf("; the speed and grade of stage %d of this test%s", st_l, if (st_l > st_v2) " (the stage after VT2)" else " (the stage where VT2 was reached)") else ""
+  st_b <- if (is.finite(st_v1)) max(1, st_v1 - 1) else NA
+  stage_txt <- function(st) if (is.finite(st)) sprintf("stage %d speed and grade", st) else NA
+
+  # Lift pairs alternate session by session: one lower and one upper lift, one push and one pull
+  pairs <- list(A = list(lifts = c("Barbell Romanian deadlift", "barbell bench press"),
+                         circuit = "one-arm dumbbell row, dumbbell split squat, kettlebell farmer carry (30 m)"),
+                B = list(lifts = c("Barbell back squat", "barbell bent-over row"),
+                         circuit = "dumbbell overhead press (or push-up), kettlebell Romanian deadlift, dead bug"))
+  type_name <- c(B = "base", E = "endurance", L = "lactic")
+  iwt_session <- function(w, type, pair) {
+    pr <- pairs[[pair]]
+    if (type == "L") { d <- l_dose(w); n <- d[1]; piece <- d[2] / 60; rest <- l_rest; lift <- 0.75
+      cardio <- sprintf("%d s hard (RPE 8, not all-out)%s", d[2], if (is.finite(st_l)) paste0(", about ", stage_txt(st_l)) else "")
+      reps <- "6–8"; load <- pct5(w, 55); rpe <- "RPE 6, moved with intent"
+    } else if (type == "E") { n <- if (w %in% c(4, 8)) 2 else 4; piece <- e_piece(w); rest <- e_rest; lift <- 1
+      cardio <- sprintf("%s at %s (RPE 5–6)%s", mmss(piece), thr_hr, if (is.finite(st_e)) paste0(", about ", stage_txt(st_e)) else "")
+      reps <- "12–15"; load <- pct5(w, 50); rpe <- "RPE 5"
+    } else { n <- if (w %in% c(4, 8, 12)) 2 else 4; piece <- b_piece(w); rest <- e_rest; lift <- 1
+      cardio <- sprintf("%s brisk at %s (RPE 3–4)%s", mmss(piece), mod_hr, if (is.finite(st_b)) paste0(", about ", stage_txt(st_b)) else "")
+      reps <- "10–12"; load <- 50; rpe <- if (w <= 2) "RPE 4–5; learn the movement, starting with the empty bar or dumbbells" else "RPE 5"
+    }
+    rounds <- n / 2
+    aer <- 8 + n * (piece + rest) + 5
+    circ <- if (w <= 4 || w %in% c(8, 12)) 1 else if (w <= 8 || low) 2 else 3
+    whole <- function(k) aer + 3 + n * lift + k * 5
+    while (circ > 0 && whole(circ) > ses_cap + 2) circ <- circ - 1
+    steps <- c(
+      "Warm-up: 8 min easy walking, building to brisk, then one light set of each lift",
+      sprintf("%d round%s: %s × %s (%s, about %d%% of 5-RM) → treadmill %s → %s easy walking → %s × %s → treadmill %s → %s easy walking",
+              rounds, if (rounds > 1) "s" else "", pr$lifts[1], reps, rpe, load, cardio, mmss(rest), pr$lifts[2], reps, cardio, mmss(rest)),
+      if (circ > 0) sprintf("Accessory circuit %s, %d round%s: %s; 8–12 reps each, RPE 5–6, 30–60 s between rounds", pair, circ, if (circ > 1) "s" else "", pr$circuit),
+      "Cool-down: 5 min easy walking")
+    list(title = sprintf("Interval weight training %s (%s)", pair, type_name[[type]]), steps = steps,
+         minutes = rnd5(whole(circ)), aer = rnd5(aer), type = type)
+  }
+  mmss <- function(m) if (m >= 1 && m == round(m)) paste(m, "min") else if (m >= 1) sprintf("%g min", m) else sprintf("%d s", round(60 * m))
+  phase_of <- function(w) if (w <= 4) "Foundation" else if (w <= 8) "Build" else if (w <= 11) "Develop" else "Consolidate"
+  pair_i <- 0
+  weeks <- lapply(1:12, function(w) {
+    wd <- week_days(w); types <- iwt_types(w, sum(wd == "IWT")); k <- 0
+    days <- lapply(names(wd), function(dn) {
+      role <- wd[[dn]]
+      if (role == "IWT") { k <<- k + 1; pair_i <<- pair_i + 1
+        s <- iwt_session(w, types[k], if (pair_i %% 2 == 1) "A" else "B")
+        return(c(list(day = dn), s)) }
+      if (role %in% c("Easy", "Optional")) { m <- if (role == "Optional") max(15, easy_len(w) - 5) else easy_len(w)
+        return(list(day = dn, title = if (role == "Optional") "Optional easy aerobic" else "Easy aerobic",
+                    steps = c(sprintf("%d min continuous at %s, RPE 2–3 (able to hold a conversation)", m, easy_tgt),
+                              "Walk, cycle or jog; slow down if heart rate drifts above the range"),
+                    minutes = m, aer = if (role == "Optional") 0 else m, type = "Easy")) }
+      list(day = dn, title = "Retest", steps = c("Repeat the CPET on the same protocol, after 2 easy days", "Upload the new file to update every zone and the next program"),
+           minutes = NA, aer = 0, type = "Retest")
+    })
+    list(week = w, phase = paste0(phase_of(w), if (w %in% c(4, 8)) " (lighter week)" else if (w == 12) " (lighter week, retest)" else ""),
+         days = days, minutes = sum(vapply(days, function(d) d$aer, 0)))
+  })
+  aer_first <- weeks[[1]]$minutes; aer_peak <- max(vapply(weeks, `[[`, 0, "minutes"))
+  n_days <- function(w) length(week_days(w))
+  day_list <- function(w) paste(names(week_days(w)), collapse = ", ")
+
   rx <- data.frame(
-    Component = c("Easy aerobic base", "Interval weight training: endurance day", "Interval weight training: lactic day",
-                  "Main lifts (one barbell)", "Accessory circuit", "Strength day", "Fat oxidation", "Weekly volume", "Retest"),
-    Target = c(if (is.finite(easy_hi)) paste0("Below ", fmt0(easy_hi), " bpm", if (!is.finite(hr_vt1)) " (Fatmax zone upper limit, VT1 not identified)" else
-                 paste0(" (10 bpm under VT1 at ", fmt0(hr_vt1), " bpm, allowing for drift); weeks 1–4 at ", fmt0(hr_vt1 - 15), "–", fmt0(hr_vt1 - 10),
-                        " bpm (10–15 bpm below VT1)"), "; RPE 2–3") else "By RPE 2–3",
-               paste0(if (!is.na(thr_hr)) paste0("Heavy domain: ", thr_hr, " (between VT1 and VT2; stay under VT2 at ", fmt0(hr_vt2), " bpm); ") else "VT2 not identified, so by effort: ",
-                      "RPE 5–6", st_e_txt),
+    Component = c("Training days", "Easy aerobic", "Interval weight training: base day", "Interval weight training: endurance day",
+                  "Interval weight training: lactic day", "Lift pairs (one barbell)", "Accessory circuits", "Weekly volume", "Retest"),
+    Target = c(sprintf("%d days a week in weeks 1–4 (%s), then %d (%s)", n_days(1), day_list(1), n_days(6), day_list(6)),
+               paste0(easy_tgt, "; RPE 2–3 (able to hold a conversation)"),
+               paste0("Moderate domain, below VT1: ", mod_hr, ", RPE 3–4", if (is.finite(st_b)) paste0("; about stage ", st_b, " of this test") else ""),
+               if (!is.na(thr_hr)) paste0("Heavy domain: ", thr_hr, " (between VT1 and VT2; stay under VT2 at ", fmt0(hr_vt2), " bpm); RPE 5–6",
+                                          if (is.finite(st_e)) paste0("; about stage ", st_e, " of this test") else "") else "VT2 not identified; base days are used instead",
                paste0("Severe domain: RPE 8, hard but not all-out", if (is.finite(hr_vt2)) paste0(" (above VT2 at ", fmt0(hr_vt2), " bpm; heart rate lags in short efforts, so go by effort)") else "",
-                      st_l_txt),
-               "Barbell Romanian deadlift, then barbell back squat; 12–15 reps at RPE 5 on endurance days, 6–8 reps at RPE 6 on lactic days",
-               "Barbell bent-over row, dumbbell bench press (or push-up), dumbbell reverse lunge, kettlebell farmer carry (30 m); 8–12 reps, RPE 5–6",
-               "Barbell back squat, bench press, Romanian deadlift and bent-over row, then dumbbell split squat and a plank; RPE 5–6",
-               if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {
-                 fz_top <- if (is.finite(easy_hi)) min(fat_zone$hr_hi, easy_hi) else fat_zone$hr_hi
-                 paste0(if (is.finite(fat_zone$hr_lo) && fat_zone$hr_lo < fz_top - 5) paste0(fmt0(fat_zone$hr_lo), "–") else "< ", fmt0(fz_top),
-                        " bpm (Fatmax zone", if (fz_top < fat_zone$hr_hi) ", capped at the easy limit" else "", ")") } else "–",
-               paste0("Build toward ", wk_cap, " min of aerobic exercise per week over 3–4 days"), "8–12 weeks"),
-    Dose = c(sprintf("3 sessions per week to start, %d min each; add about 5 min per session every 1–2 weeks, up to %d min", easy0, ses_cap),
-             paste0(if (e_pri) "From week 5, 2 weeks in 3 (priority: lactate metabolism)" else "From week 5, every other week",
-                    "; after each lift, ", if (low) "2 min building to 2.5 min" else if (e_pri) "2 min building to 3 min, then 4 min in weeks 10–11" else "2 min building to 3 min",
-                    ", 4 pieces in all, ", e_rest, " min easy after each"),
-             paste0(if (l_pri) "From week 6, 2 weeks in 3 (priority: anaerobic capacity)" else "From week 6, every other week",
-                    "; after each lift, 4 × 20 s building to 6 × 30 s", if (!low) ", then 6 × 45 s in weeks 10–11" else "",
-                    ", ", l_rest, " min easy after each", if (low) ", with an optional 30 s walk between the lift and the effort" else ""),
-             "In the interval weight training session, each lift goes straight into a cardio piece: deadlift rounds first, then squat rounds. Start at about 50% of 5-RM on endurance days and 60% on lactic days.",
-             paste0("After the interval rounds, ", if (low) "2 rounds" else "2 rounds building to 3", ", 30–60 s between rounds; drop the last round if the session would pass ", ses_cap, " min"),
-             "1 day per week from week 4; 2 × 12 at about 50% of 5-RM, adding 5% of 5-RM every 2 weeks. The interval weight training session counts as the second resistance day.",
-             "One easy session a week in the Fatmax zone, 30–45 min at a steady heart rate",
-             sprintf("Start at about %d min per week and add about 10 min per week, with lighter weeks 4, 8 and 12", 3 * easy0),
-             "Repeat the test on the same protocol to update zones"),
-    Basis = c("Garber et al. (2011); Weatherwax et al. (2024)", "O'Shea (1987); Weatherwax et al. (2024); Jamnick et al. (2020)",
-              "O'Shea (1987); Gillen et al. (2014); Hood et al. (2011); Wen et al. (2019)", "O'Shea (1987); Weatherwax et al. (2024)",
-              "Weatherwax et al. (2024); Garber et al. (2011)", "Weatherwax et al. (2024); Garber et al. (2011)", "Achten and Jeukendrup (2004)",
-              "Garber et al. (2011); Batacan et al. (2017)", "Mann et al. (2013)"),
+                      if (is.finite(st_l)) paste0("; about stage ", st_l, " of this test") else ""),
+               "Pair A: barbell Romanian deadlift (lower body, pull) and bench press (upper body, push). Pair B: barbell back squat (lower body, push) and bent-over row (upper body, pull)",
+               paste0("Circuit A: ", pairs$A$circuit, ". Circuit B: ", pairs$B$circuit, ". 8–12 reps, RPE 5–6"),
+               sprintf("About %d min of aerobic time in week 1, rising to about %d min", aer_first, aer_peak), "8–12 weeks"),
+    Dose = c(if (low) "3 days throughout, plus an optional easy day from week 5; IWT days never back to back" else if (high) "4 days, then 5 from week 5; IWT days never back to back" else
+               "3 days, then 4 from week 5; IWT days never back to back",
+             sprintf("%d min to start, building to %d min; 1–2 days a week", e_start, e_cap),
+             "Every IWT day in weeks 1–4 to learn the lifts; 4 pieces of 2 min building to 3 min, easy walking after each",
+             paste0("From week 5", if (e_pri) ", most IWT weeks (priority: lactate metabolism)" else "", "; 4 pieces of ", if (low) "2 to 2.5 min" else if (e_pri) "2 to 3 min, then 4 min in weeks 10–11" else "2 to 3 min",
+                    ", ", e_rest, " min easy walking after each"),
+             paste0(if (l_pri) "From week 5, every week (priority: anaerobic capacity)" else if (base_need) "From week 9, most weeks (base days come first)" else "From week 6 in most weeks", "; 4 × 20 s building to 6 × 30 s",
+                    if (!low) ", then 6 × 45 s in weeks 10–11" else "", ", ", l_rest, " min easy walking after each"),
+             "Each lift goes straight into a treadmill piece. Pairs alternate session by session. Start at about 50% of 5-RM (55% on lactic days) and add 5% of 5-RM every 2 weeks.",
+             sprintf("After the IWT rounds; 1 round in weeks 1–4, then up to %d; dropped first if a session would pass %d min", if (low) 2 else 3, ses_cap),
+             "Rises gradually, with lighter weeks 4, 8 and 12",
+             "Repeat the test on the same protocol to update zones and the next program"),
+    Basis = c("Garber et al. (2011)", "Achten and Jeukendrup (2004); Garber et al. (2011)", "O'Shea (1987); Weatherwax et al. (2024)",
+              "O'Shea (1987); Weatherwax et al. (2024); Jamnick et al. (2020)", "O'Shea (1987); Gillen et al. (2014); Hood et al. (2011); Wen et al. (2019)",
+              "O'Shea (1987); Weatherwax et al. (2024)", "Weatherwax et al. (2024); Garber et al. (2011)", "Garber et al. (2011); Batacan et al. (2017)", "Mann et al. (2013)"),
     check.names = FALSE)
 
-  # 12-week program, dosed for the general population. It starts at 3 easy
-  # sessions of 20-30 min, adds about 10 min a week (about 5 min per session
-  # every 1-2 weeks; Garber et al., 2011) up to the weekly cap, and steps back in
-  # weeks 4 and 8 (80% of the week before).
-  #   Weeks 1-4   Foundation: easy aerobic work; strength day from week 4
-  #   Weeks 5-11  Build and develop: one interval weight training session a week
-  #   Week 12     Consolidate: lighter week (60%) ending in a retest
-  easy_min <- if (low) 15 else 20
-  deload   <- c(4, 8)
-  easy_hr  <- if (is.finite(easy_hi)) paste0("< ", fmt0(easy_hi), " bpm") else "by RPE"
-  fat_hr   <- NA_character_
-  if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {
-    fz_hi <- if (is.finite(easy_hi)) min(fat_zone$hr_hi, easy_hi) else fat_zone$hr_hi
-    if (!is.finite(fat_zone$hr_lo) || fat_zone$hr_lo < fz_hi - 5) fat_hr <- paste(hr_txt(fat_zone$hr_lo, fz_hi), "(Fatmax zone)")
-  }
-  mmss <- function(m) if (m == round(m)) paste(m, "min") else sprintf("%g min", m)
-  pct5 <- function(w, base) base + 5 * min(3, max(0, (w - 4) %/% 2))
-  # One interval weight training session: text, aerobic minutes and whole-session minutes
-  iwt <- function(w, type, light = FALSE) {
-    if (type == "E") {
-      n <- if (light) 2 else 4; p <- if (light) 2 else e_piece(w); lift <- 1
-      cardio <- sprintf("%d × %s (%s, RPE 5–6)", n, mmss(p), if (is.na(thr_hr)) "by effort" else thr_hr)
-      rest <- e_rest; reps <- "12–15"; ld <- pct5(w, 50); per <- p
-    } else {
-      d <- l_dose(w); n <- d[1]; per <- d[2] / 60; lift <- 0.75
-      cardio <- sprintf("%d × %d s (RPE 8, not all-out)", n, d[2])
-      rest <- l_rest; reps <- "6–8"; ld <- pct5(w, 55)
-    }
-    aer <- 10 + n * (per + rest) + 5
-    circ <- if (light) 1 else if (low || w <= 8) 2 else 3
-    whole <- function(k) aer + n * lift + k * 5
-    while (circ > 0 && whole(circ) > ses_cap + 2) circ <- circ - 1
-    txt <- sprintf("Interval weight training, %s day: barbell Romanian deadlift then barbell back squat, %s reps at about %d%% of 5-RM; after each set, %s on the treadmill, %s easy after each; %s (about %d min with warm-up)",
-                   if (type == "E") "endurance" else "lactic", reps, ld,
-                   sub("^\\d+ × ", "", cardio), mmss(rest),
-                   if (circ == 0) "no accessory circuit this week" else sprintf("then %d round%s of the accessory circuit", circ, if (circ > 1) "s" else ""),
-                   rnd5(whole(circ)))
-    txt <- sub("after each set, ", sprintf("%d pieces in all (%d after each lift): ", n, n / 2), txt)
-    list(txt = txt, aer = rnd5(aer), type = type)
-  }
-  target <- numeric(12); target[1] <- 3 * easy0
-  for (w in 2:12) target[w] <- if (w %in% deload) 0.8 * target[w - 1] else if (w == 12) 0.6 * target[11] else
-    min(wk_cap, (if ((w - 1) %in% deload) target[w - 2] else target[w - 1]) + 10)
-  weeks <- lapply(1:12, function(w) {
-    q <- if (w >= 5 && w <= 11) list(iwt(w, day_type[[as.character(w)]])) else if (w == 12) list(iwt(w, "E", light = TRUE)) else list()
-    hard_min <- sum(vapply(q, `[[`, 0, "aer"))
-    n_easy <- if (w <= 4) 3 else 2
-    e <- max(easy_min, rnd5((target[w] - hard_min) / n_easy))
-    while (e > ses_cap && n_easy < 5) { n_easy <- n_easy + 1; e <- max(easy_min, rnd5((target[w] - hard_min) / n_easy)) }
-    e <- min(e, ses_cap)
-    if (n_easy * e + hard_min > max(wk_cap, target[w]) && e - 5 >= easy_min) e <- e - 5   # never past the weekly cap
-    e_hr <- if (w <= 4 && is.finite(hr_vt1)) hr_txt(hr_vt1 - 15, hr_vt1 - 10) else easy_hr    # weeks 1-4: 10-15 bpm below VT1
-    fat_one <- !is.na(fat_hr) && w < 12
-    s <- c(if (fat_one) sprintf("Easy %d min (%s, RPE 2–3)", e, fat_hr),
-           rep(sprintf("Easy %d min (%s, RPE 2–3)", e, e_hr), n_easy - fat_one),
-           vapply(q, `[[`, "", "txt"),
-           if (w >= 4) sprintf("Strength day: barbell back squat, bench press, Romanian deadlift and bent-over row, 2 × 12 at about %d%% of 5-RM (RPE 5–6), then dumbbell split squat and a plank", pct5(w, 50)),
-           if (w == 12) "Retest on the same protocol at the end of the week, after 2 easy days")
-    mins <- n_easy * e + hard_min
-    phase <- if (w <= 4) "Foundation" else if (w <= 8) "Build" else if (w <= 11) "Develop" else "Consolidate"
-    list(week = w, phase = paste0(phase, if (w %in% deload) " (lighter week)" else if (w == 12) " (lighter week, retest)" else ""),
-         sessions = s, minutes = mins)
-  })
   program <- data.frame(Week = vapply(weeks, `[[`, 0, "week"), Phase = vapply(weeks, `[[`, "", "phase"),
-                        Sessions = vapply(weeks, function(z) paste(z$sessions, collapse = " | "), ""),
+                        Plan = vapply(weeks, function(z) paste(vapply(z$days, function(d) paste0(d$day, ": ", d$title), ""), collapse = " | "), ""),
                         `Aerobic time (min)` = vapply(weeks, `[[`, 0, "minutes"), check.names = FALSE)
+  need_txt <- c(
+    sprintf("%s fitness for age and sex, so %d training days a week to start and %d from week 5.", tools::toTitleCase(fit_lvl), n_days(1), n_days(6)),
+    if (base_need) "The aerobic base needs work (low fitness, an early VT1 or a low Fatmax), so base IWT days continue through week 8." else NULL,
+    if (e_pri) "RER reaches 1.0 only after VT2 (Workbench index: lactate metabolism), so endurance IWT days come most often." else
+      if (l_pri) "Time above VT2 was short (Workbench index: anaerobic capacity), so a lactic IWT day comes every week." else
+      paste0("No Workbench index is flagged, so each week from week ", if (base_need) 9 else 6, " has one endurance and one lactic IWT day."),
+    if (is.na(thr_hr)) "VT2 was not identified, so endurance days are replaced by base days; retest to set the heavy domain." else NULL)
   program_notes <- c(
-    sprintf("Built for the %s fitness band of this test. Aerobic time starts at about %d min a week and rises about 10 min a week (about 5 min per session every 1–2 weeks; Garber et al., 2011), up to %d min a week, with lighter weeks 4, 8 and 12. No session runs longer than %d min. The weekly totals count aerobic time (easy sessions, and the warm-up, cardio pieces and recoveries of the interval weight training session), not lifting.",
-            fit_lvl, rnd5(target[1]), wk_cap, ses_cap),
-    "Interval weight training follows O'Shea (1987): each main lift goes straight into a cardio piece. Endurance days put the piece in the heavy domain between VT1 and VT2; lactic days put it above VT2. The doses are cut to general-population levels: endurance pieces of 2–3 min, and lactic efforts of 20–45 s with at least 1:3 work to rest, so a session holds no more than about 5 min of severe-domain work (Gillen et al., 2014; Wen et al., 2019).",
-    if (e_pri) "Endurance days come 2 weeks in 3 for this person (Workbench indices: RER 1.0 comes after VT2, so lactate metabolism is the priority)." else
-      if (l_pri) "Lactic days come 2 weeks in 3 for this person (Workbench indices: a short time above VT2, so anaerobic capacity is the priority)." else
-      "Endurance and lactic days alternate week by week.",
-    if (is.na(thr_hr)) "VT2 was not identified, so endurance pieces are set by RPE 5–6; set heart rates after a retest." else NULL,
-    if (is.finite(st_e) || is.finite(st_l)) "Treadmill settings refer to the stages of this test. Start at that speed and grade, then adjust up or down so the effort matches the target RPE." else NULL,
-    "One barbell serves the whole session: Romanian deadlift rounds first, then the bar goes in the rack for the back squat rounds, and the circuit uses it for one exercise (the bent-over row). If the empty bar is more than the target load, use dumbbells (dumbbell Romanian deadlift, goblet squat) until it is not.",
-    "Move to the next week only when the current week felt manageable; repeat a week after illness, poor sleep or unusual fatigue. Keep at least one easy day or rest day between the interval weight training session and the strength day.",
+    paste("Why this plan:", paste(need_txt, collapse = " ")),
+    "Interval weight training follows O'Shea (1987): each lift goes straight into a treadmill piece. Base days stay below VT1, endurance days sit between VT1 and VT2, and lactic days go above VT2. Doses are cut to general-population levels: pieces of 2–3 min below VT2, and efforts of 20–45 s with at least 1:3 work to rest above it (Gillen et al., 2014; Wen et al., 2019).",
+    "Each IWT session pairs a lower-body lift with an upper-body lift, one push and one pull, and the two pairs alternate. One barbell serves the whole session. If the empty bar is more than the target load, use dumbbells until it is not.",
+    "Treadmill settings refer to the stages of this test. Start at that speed and grade, then adjust up or down so the effort matches the target RPE.",
+    "Move to the next week only when the current week felt manageable; repeat a week after illness, poor sleep or unusual fatigue.",
     if (!chrono_ok && !is.na(pct_apmhr)) "Heart rate rose less than expected on this test, so use the RPE targets if heart rate seems out of line." else NULL,
     "Stop and seek medical advice for chest pain, unusual breathlessness, dizziness or palpitations.")
 
@@ -1905,6 +1923,10 @@ css <- sprintf("
          font: bold 14px 'Helvetica Neue', Arial, sans-serif; cursor: pointer; border-radius: 3px; }
   .pdf:hover { background: %4$s; }
   .pdfnote { position: absolute; right: 48px; top: 64px; color: %3$s; font-size: 11px; }
+  .guide { position: absolute; right: 48px; top: 26px; background: %9$s; color: %1$s; padding: 9px 15px; border-radius: 3px;
+           font: bold 14px 'Helvetica Neue', Arial, sans-serif; text-decoration: none; }
+  .guide:hover { background: %8$s; color: %1$s; }
+  @media (max-width: 900px) { .guide { position: static; display: inline-block; margin-top: 12px; } }
   .tabs { position: sticky; top: 0; z-index: 10; background: %10$s; border-bottom: 1px solid %3$s;
           box-shadow: 0 2px 6px rgba(0,0,0,.08); display: flex; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
   .tabs button { flex: 0 0 auto; background: none; border: 0; border-bottom: 4px solid transparent; padding: 13px 8px 9px;
@@ -1943,15 +1965,26 @@ css <- sprintf("
   table.program ul { margin: 0; padding-left: 16px; } table.program li { margin-bottom: 2px; }
   ol.readings a { color: %2$s; } ol.readings .why { color: %5$s; font-size: 13px; margin-top: 2px; }
   ul.methods { font-size: 13px; padding-left: 18px; } ul.methods li { margin-bottom: 3px; }
+  .weekpick { margin: 12px 0 6px; font-size: 15px; } .weekpick select { font: inherit; padding: 6px 10px; border: 1px solid %1$s; background: %10$s; color: %1$s; }
+  .week { display: none; } .week.on { display: block; }
+  .week h3 .wkmin { font: normal 13px 'Helvetica Neue', Arial, sans-serif; color: %5$s; margin-left: 10px; }
+  .day { display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid %3$s; background: %10$s; }
+  .day .dname { font: bold 15px Georgia, serif; color: %1$s; padding: 12px 10px; border-left: 5px solid %3$s; }
+  .day.iwt .dname { border-left-color: %1$s; } .day.easy .dname { border-left-color: %9$s; } .day.retest .dname { border-left-color: %2$s; }
+  .day .dbody { padding: 10px 12px; } .day .dtitle { font-weight: bold; color: %1$s; }
+  .day .dmin { font-weight: normal; color: %5$s; font-size: 13px; margin-left: 8px; }
+  .day ol { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; } .day ol li { margin-bottom: 3px; }
+  .day.rest { background: %11$s; } .day.rest .dtitle { font-weight: normal; color: %5$s; }
   footer { color: %5$s; font-size: 12px; border-top: 2px solid %9$s; margin-top: 40px; padding-top: 10px; line-height: 1.5; }
   a { color: %2$s; }
   @page { size: letter; margin: 0.45in; }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .pdf, .pdfnote, .tabs { display: none; }
+    .pdf, .pdfnote, .tabs, .guide { display: none; }
     .bar { padding: 14px 24px 12px; }
     main { max-width: none; padding: 0 6px; }
     .tab-panel { display: block !important; break-before: page; page-break-before: always; }
+    .week { display: block !important; break-inside: avoid; } .weekpick { display: none; }
     .tab-panel:first-of-type { break-before: auto; page-break-before: auto; }
     h2 { break-after: avoid; page-break-after: avoid; }
     figure, table, .card, .note { break-inside: avoid; page-break-inside: avoid; }
@@ -1969,13 +2002,18 @@ tab_js <- "
     if (scroll) window.scrollTo(0, 0);
   }
   buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-tab'), true); }); });
+  var sel = document.getElementById('weeksel');
+  if (sel) {
+    var showWeek = function () { document.querySelectorAll('.week').forEach(function (d) { d.classList.toggle('on', d.getAttribute('data-week') === sel.value); }); };
+    sel.addEventListener('change', showWeek); showWeek();
+  }
   var start = (location.hash || '').replace('#', '');
   show(document.getElementById(start) && document.getElementById(start).classList.contains('tab-panel') ? start : panels[0].id, false);
 })();"
 
 tabs <- c(glance = "At a glance", fitness = "Fitness", thresholds = "Thresholds", cardio = "Cardiovascular",
           vent = "Ventilatory", rer = "Metabolic (RER)", fat = "Fat oxidation", zones = "Training zones",
-          if (!is.null(interp)) c(interp = "Interpretation"), data = "Data & methods")
+          if (!is.null(interp)) c(interp = "Interpretation", plan = "Weekly plan"), data = "Data & methods")
 panel <- function(id, title, ...) div(class = "tab-panel", id = id, tags$h2(title), ...)
 lead <- function(...) tags$p(class = "lead", HTML(paste0(...)))
 
@@ -1988,6 +2026,8 @@ report <- tags$html(
         tags$h1(if (is.null(interp)) "Cardiopulmonary Exercise Test and Exercise Prescription" else
           "CPET Interpretation and Prescription Report"),
         div(class = "who", paste0(participant, " · ", TEST_DATE, " · ", PROTOCOL_NAME)),
+        if (!is.null(interp) && !is.null(GUIDE_URL) && nzchar(GUIDE_URL))
+          tags$a(class = "guide", href = GUIDE_URL, target = "_blank", rel = "noopener", "How this prescription is built"),
         ),
     tags$nav(class = "tabs", lapply(seq_along(tabs), function(i)
       tags$button(`data-tab` = names(tabs)[i], span(class = "n", i), tabs[[i]]))),
@@ -2076,14 +2116,17 @@ report <- tags$html(
         tags$ul(class = "areas", lapply(interp$areas, function(a) tags$li(a))),
         tags$h3("Suggested starting prescription"),
         HTML(wb_gt(interp$rx, NULL, NA)),
+        if (!is.null(GUIDE_URL) && nzchar(GUIDE_URL)) tags$p(class = "lead", HTML(paste0("Every rule behind this prescription and program is explained in <a href=\"",
+          htmlEscape(GUIDE_URL, attribute = TRUE), "\" target=\"_blank\" rel=\"noopener\">How this prescription is built</a>."))),
         tags$p(class = "lead", "A starting point to adapt to the person's goals, health history and response to training, after pre-participation screening (Garber et al., 2011). Heart rate drifts upward during long sessions, so pace easy sessions by the low end of each range."),
         tags$h3("12-week program"),
-        tags$p(class = "lead", "Starts below capacity and adds a little each week; weeks 4 and 8 are lighter, and week 12 ends with a retest."),
+        tags$p(class = "lead", "Starts below capacity and adds a little each week; weeks 4 and 8 are lighter, and week 12 ends with a retest. The Weekly plan tab gives each day's session in full."),
         tags$table(class = "program",
-          tags$thead(tags$tr(tags$th("Week"), tags$th("Phase"), tags$th("Sessions"), tags$th("Aerobic time"))),
-          tags$tbody(lapply(interp$program_weeks, function(z) tags$tr(class = if (grepl("lighter|taper", z$phase)) "light" else NULL,
+          tags$thead(tags$tr(tags$th("Week"), tags$th("Phase"), tags$th("Days"), tags$th("Aerobic time"))),
+          tags$tbody(lapply(interp$program_weeks, function(z) tags$tr(class = if (grepl("lighter", z$phase)) "light" else NULL,
             tags$td(class = "wk", z$week), tags$td(z$phase),
-            tags$td(tags$ul(lapply(z$sessions, tags$li))), tags$td(class = "tot", paste(z$minutes, "min")))))),
+            tags$td(tags$ul(lapply(z$days, function(d) tags$li(tags$b(d$day), " ", d$title, if (is.finite(d$minutes)) paste0(" (", d$minutes, " min)") else "")))),
+            tags$td(class = "tot", paste(z$minutes, "min")))))),
         tags$ul(class = "areas", lapply(interp$program_notes, tags$li)),
         tags$h3("Recommended readings"),
         tags$ol(class = "readings", lapply(seq_len(nrow(interp$readings)), function(i) tags$li(
@@ -2091,6 +2134,26 @@ report <- tags$html(
           tags$a(href = paste0("https://doi.org/", utils::URLencode(interp$readings$doi[i])), target = "_blank", paste0("doi:", interp$readings$doi[i])),
           div(class = "why", interp$readings$why[i])))),
         tags$p(class = "lead", "This interpretation is an educational summary generated by rules from one test. It is not a medical diagnosis.")),
+
+      if (!is.null(interp)) panel("plan", "Weekly plan",
+        tags$p(class = "lead", "Choose the week you are in to see each day's session. Heart rates, RPE and treadmill stages come from this test."),
+        div(class = "weekpick", tags$label(`for` = "weeksel", "Week "),
+            tags$select(id = "weeksel", lapply(interp$program_weeks, function(z)
+              tags$option(value = z$week, paste0("Week ", z$week, " · ", z$phase))))),
+        lapply(interp$program_weeks, function(z) {
+          all_days <- c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+          by_day <- setNames(z$days, vapply(z$days, `[[`, "", "day"))
+          div(class = "week", `data-week` = z$week,
+            tags$h3(paste0("Week ", z$week, ": ", z$phase), tags$span(class = "wkmin", paste0(z$minutes, " min of aerobic time"))),
+            lapply(all_days, function(dn) {
+              d <- by_day[[dn]]
+              if (is.null(d)) return(div(class = "day rest", div(class = "dname", dn), div(class = "dbody", div(class = "dtitle", "Rest or an easy walk"))))
+              div(class = paste("day", tolower(d$type)), div(class = "dname", dn),
+                  div(class = "dbody", div(class = "dtitle", d$title, if (is.finite(d$minutes)) tags$span(class = "dmin", paste0("about ", d$minutes, " min")) else NULL),
+                      tags$ol(lapply(d$steps, tags$li))))
+            }))
+        }),
+        tags$p(class = "lead", "Keep at least one easy or rest day between interval weight training days. Stop and seek medical advice for chest pain, unusual breathlessness, dizziness or palpitations.")),
 
       panel("data", "Data and methods",
         HTML(wb_gt(quality_tab, "Data quality")),

@@ -109,7 +109,12 @@ The thresholds are a starting point for your own reading. Always look at the thr
 | Fat oxidation | Fat and carbohydrate oxidation, the crossover point and Fatmax |
 | Training zones | Heart rate zones from the thresholds (the three-domain model, or two zones when VT1 is not found), plus the Fatmax zone |
 | Interpretation | *CPET Assessment Workbench only* (see below) |
+| Weekly plan | *CPET Assessment Workbench only.* Choose a week to see each day's session: lifts, loads, treadmill pieces, recoveries and easy days |
 | Data & methods | Data cleaning, settings, the methods used and references |
+
+### How the prescription is built
+
+The page `logic.html` (linked at the bottom of both sites) walks through every rule the Workbench uses to turn a test into the prescription and the 12-week program, with a worked example.
 
 ### The Interpretation tab (CPET Assessment Workbench)
 
@@ -118,13 +123,11 @@ The Assessment Workbench adds a rule-based interpretation of the results.
 - **Summary of fitness status** and a review of each system, with each measure rated as a Strength, Typical, an Area to improve, Check, or Data limitation.
 - **Areas to improve**, with the evidence behind each.
 - **A starting exercise prescription** with heart rate and RPE targets built from the person's own thresholds.
-- **A 12-week program** dosed for the general population and built around interval weight training (after O'Shea, 1987).
-  - **Weeks 1 to 4:** three easy sessions of 20 to 30 minutes a week, with a strength day starting in week 4.
-  - **Weeks 5 to 11:** one interval weight training session a week. Each barbell lift (Romanian deadlift, then back squat) goes straight into a short treadmill piece, followed by an accessory circuit.
-  - **Endurance days** put the treadmill piece between VT1 and VT2 (2 to 3 minutes). **Lactic days** put it above VT2 (20 to 45 seconds with at least three times as much easy recovery). The report gives the matching heart rate, RPE and test stage for each.
-  - The two days alternate. If the Workbench indices flag lactate metabolism or anaerobic capacity (see below), the matching day comes two weeks in three.
-  - Aerobic time rises about 10 minutes a week to about 150 minutes (120 for low fitness). No session runs longer than 45 minutes, and one barbell is enough for every session.
-  - Weeks 4, 8 and 12 are lighter, and the program ends with a retest.
+- **A 12-week program built from the test.** The fitness band sets the training days (3 to 5 a week), and the test's needs decide what each day holds.
+  - **Interval weight training from week 1.** Each session pairs a lower-body and an upper-body barbell lift, one push and one pull (Romanian deadlift with bench press, or back squat with bent-over row, alternating). Each lift goes straight into a short treadmill piece, followed by an accessory circuit.
+  - **Three session types.** Base sessions stay below VT1 (weeks 1 to 4 for everyone). Endurance sessions sit between VT1 and VT2 (pieces of 2 to 3 minutes). Lactic sessions go above VT2 (20 to 45 seconds with at least three times as much easy recovery).
+  - **Easy aerobic days** in the Fatmax zone, starting at 15 to 20 minutes and building to 30 to 40.
+  - Weeks 4, 8 and 12 are lighter, no session runs longer than 45 minutes, one barbell is enough, and the program ends with a retest.
 - **Recommended readings** chosen for the person's profile, each with a working DOI link.
 
 The interpretation follows fixed rules applied to the measured values. It is a structured first draft for learning, not a clinical judgment. Read it critically, check it against the figures, and be ready to explain where you agree or disagree.
@@ -172,6 +175,6 @@ Crawford, D. A. (2026). *CPET Workbench* (Version 1.0) [Computer software].
 ### License
 
 - **Code** (`engine.R`, `build_index.R`, `index_template.html`, and the code in `index.html` and `interpret.html`) is released under the MIT License. See `LICENSE`.
-- **Interpretation text and rules** (the wording of the reports, the rating rules, the Workbench indices, the exercise prescription and the 12-week program logic) are released under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See `LICENSE-CONTENT.md`.
+- **Interpretation text and rules** (the guide in `logic.html`, the wording of the reports, the rating rules, the Workbench indices, the exercise prescription and the 12-week program logic) are released under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See `LICENSE-CONTENT.md`.
 
 The whippr package, webR and the other R packages the site loads keep their own licenses.

@@ -41,7 +41,7 @@
 </head>
 <body>
 <header>
-  <div class="org">CPET Workbench</div>
+  <div class="org">@@APPTAG@@</div>
   <h1>@@APPTITLE@@</h1>
   <div class="by">Developed by Derek A. Crawford, PhD</div>
 </header>
@@ -63,7 +63,7 @@
   </div>
   <iframe id="report" title="CPET report"></iframe>
 </main>
-<footer>CPET Workbench v1.0 by Derek A. Crawford, PhD. Code under the MIT License; interpretation text and rules under CC BY-NC 4.0. For education and training use; not a medical diagnosis.</footer>
+<footer><a href="logic.html">How the prescription and program are built</a> · CPET Workbench v1.0 by Derek A. Crawford, PhD. Code under the MIT License; interpretation text and rules under CC BY-NC 4.0. For education and training use; not a medical diagnosis.</footer>
 <script type="text/plain" id="engine-copy">@@ENGINE@@</script>
 <script type="module">
   const WEBR_URL = "https://webr.r-wasm.org/v0.6.1/webr.mjs";
@@ -150,7 +150,7 @@
       const out = await rCapture(`
         setwd("${dir}"); unlink("report", recursive = TRUE)
         .env <- new.env()
-        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = @@INTERPRET@@), envir = .env)
+        assign(".cpet_overrides", list(DATA_FILE = ${JSON.stringify(safe)}, OUTPUT_DIR = "report", INTERPRET = @@INTERPRET@@, GUIDE_URL = ${JSON.stringify(new URL("logic.html", location.href).href)}), envir = .env)
         .res <- tryCatch({
           withCallingHandlers(sys.source("engine.R", envir = .env, keep.source = FALSE),
                               warning = function(w) invokeRestart("muffleWarning"))

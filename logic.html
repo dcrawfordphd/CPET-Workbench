@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Prescription Is Built | CPET Workbench</title>
+<style>
+  :root { --brown: #4E3629; --cardinal: #C00404; --gold: #FFC72C; --cream: #FAF6EE; --panel: #FFFDF8;
+          --ink: #2B1D14; --rule: #E6DCC8; --sand: #F3EBDD; --muted: #59626A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--cream); line-height: 1.55; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; color: var(--brown); }
+  header { background: var(--brown); color: var(--cream); padding: 22px 32px 18px; border-bottom: 6px solid var(--gold); }
+  header .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  header h1 { margin: 4px 0 0; font-size: 28px; color: var(--cream); }
+  header .by { margin-top: 6px; font-size: 13px; color: var(--sand); }
+  nav.toc { background: var(--panel); border-bottom: 1px solid var(--rule); padding: 10px 32px; font-size: 14px; }
+  nav.toc a { color: var(--brown); margin-right: 16px; white-space: nowrap; }
+  main { max-width: 980px; margin: 0 auto; padding: 12px 24px 48px; }
+  h2 { border-bottom: 2px solid var(--gold); padding-bottom: 4px; margin-top: 40px; font-size: 25px; }
+  h3 { margin: 26px 0 6px; font-size: 19px; }
+  p, li { font-size: 15.5px; }
+  .lead { font-size: 17px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 14px; background: var(--panel); border-top: 3px solid var(--gold); }
+  th { background: var(--brown); color: var(--cream); text-align: left; padding: 7px 9px; vertical-align: bottom; }
+  td { border-bottom: 1px solid var(--rule); padding: 7px 9px; vertical-align: top; }
+  .flow { counter-reset: step; list-style: none; padding: 0; }
+  .flow > li { counter-increment: step; background: var(--panel); border: 1px solid var(--rule); border-left: 5px solid var(--brown);
+               padding: 12px 16px 12px 56px; margin: 10px 0; position: relative; }
+  .flow > li::before { content: counter(step); position: absolute; left: 14px; top: 11px; width: 28px; height: 28px; border-radius: 50%;
+                       background: var(--gold); color: var(--brown); font: bold 15px Georgia, serif; text-align: center; line-height: 28px; }
+  .flow > li b { color: var(--brown); }
+  .note { background: var(--sand); border-left: 5px solid var(--cardinal); padding: 10px 16px; margin: 14px 0; font-size: 14.5px; }
+  .example { background: var(--panel); border: 1px solid var(--rule); border-top: 4px solid var(--cardinal); padding: 6px 18px 12px; margin: 16px 0; }
+  .example h3 { margin-top: 12px; }
+  code { background: var(--sand); padding: 1px 5px; font-size: 13.5px; }
+  ol.refs li { font-size: 14px; margin-bottom: 6px; }
+  a { color: var(--cardinal); }
+  footer { max-width: 980px; margin: 0 auto; padding: 0 24px 32px; font-size: 12.5px; color: var(--muted); border-top: 2px solid var(--gold); padding-top: 10px; }
+  @media print { nav.toc { display: none; } body { background: #fff; } h2 { break-after: avoid; } table, .flow > li, .example { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="org">CPET Workbench</div>
+  <h1>How the Prescription and Program Are Built</h1>
+  <div class="by">Developed by Derek A. Crawford, PhD · Version 1.0</div>
+</header>
+<nav class="toc">
+  <a href="#overview">Overview</a><a href="#measures">1. Measures</a><a href="#needs">2. Needs</a><a href="#intensity">3. Intensities</a>
+  <a href="#sessions">4. Sessions</a><a href="#week">5. The week</a><a href="#progression">6. Progression</a><a href="#example">Worked example</a>
+  <a href="#limits">Limits</a><a href="#references">References</a>
+</nav>
+<main>
+
+<section id="overview">
+<h2>Overview</h2>
+<p class="lead">The CPET Assessment Workbench turns one uploaded metabolic cart file into an exercise prescription and a 12-week program. Every number in the plan comes from that test, and every choice follows a fixed rule. This page sets out those rules in the order the Workbench applies them, so that anyone can trace a plan back to the test behind it.</p>
+<ol class="flow">
+  <li><b>Measure.</b> The test supplies the thresholds, the heart rates and treadmill stages at each one, peak values, the Fatmax zone and the fitness percentile.</li>
+  <li><b>Identify needs.</b> Four checks decide what the person needs most. They are fitness band, aerobic base, lactate metabolism and anaerobic capacity.</li>
+  <li><b>Anchor intensities.</b> Four training intensities are tied to the person's own thresholds as heart rate, RPE and treadmill stage.</li>
+  <li><b>Build sessions.</b> Interval weight training pairs barbell lifts with short treadmill pieces at one of three intensities. Easy aerobic days sit in the Fatmax zone.</li>
+  <li><b>Lay out the week.</b> The fitness band sets the number of training days, and the needs decide which kind of session fills each day.</li>
+  <li><b>Progress over 12 weeks.</b> Doses start low and rise in small steps, with lighter weeks 4, 8 and 12 and a retest at the end.</li>
+</ol>
+<p>The Interpretation tab of the report shows the resulting prescription and a 12-week overview. The Weekly plan tab shows each day's session in full for any week the user selects.</p>
+</section>
+
+<section id="measures">
+<h2>Step 1. What the test supplies</h2>
+<p>The analysis finds the start of exercise, removes outlying breaths and heart rate dropouts, and computes peak values from the highest 30-second rolling average. It then locates the two ventilatory thresholds from breakpoints in the ventilatory equivalents, the end-tidal gas pressures and the V-slope. A threshold is accepted only when at least two markers agree.</p>
+<table>
+  <tr><th>Measure</th><th>How it is used in the prescription</th></tr>
+  <tr><td>VT1 (gas exchange threshold), with its heart rate and test stage</td><td>Upper limit of easy and base work; lower edge of the heavy domain</td></tr>
+  <tr><td>VT2 (respiratory compensation point), with its heart rate and test stage</td><td>Ceiling for endurance work; floor of the severe domain for lactic work</td></tr>
+  <tr><td>Peak heart rate</td><td>Reference for heart rate checks and percentages</td></tr>
+  <tr><td>Fatmax zone (heart rates where fat oxidation is within 10% of its maximum)</td><td>Target range for easy aerobic days</td></tr>
+  <tr><td>Peak VO2 and its FRIEND percentile for age and sex</td><td>Fitness band, which sets training days and starting doses</td></tr>
+  <tr><td>Point where RER reaches 1.0, relative to VT2</td><td>Workbench index of lactate metabolism</td></tr>
+  <tr><td>Time spent above VT2 before the test ends</td><td>Workbench index of anaerobic capacity</td></tr>
+</table>
+</section>
+
+<section id="needs">
+<h2>Step 2. What the person needs</h2>
+<p>Four checks run on every test. Each one changes a specific part of the plan.</p>
+<table>
+  <tr><th>Check</th><th>Rule</th><th>What it changes</th></tr>
+  <tr><td><b>Fitness band</b></td><td>Low when peak VO2 falls below the 25th FRIEND percentile; high when it falls above the 75th; typical otherwise</td><td>Training days per week, easy-day durations, session length cap and some interval doses</td></tr>
+  <tr><td><b>Aerobic base</b></td><td>Flagged when fitness is low, VT1 falls more than one standard deviation below the FRIEND mean (about 50% of peak VO2 in men and 53% in women), or Fatmax falls below 40% of peak VO2</td><td>Base sessions continue through week 8, and lactic sessions start in week 9</td></tr>
+  <tr><td><b>Lactate metabolism</b> (Workbench index)</td><td>Flagged when RER reaches 1.0 only after VT2</td><td>Endurance sessions come most often</td></tr>
+  <tr><td><b>Anaerobic capacity</b> (Workbench index)</td><td>Flagged when less than 2 minutes were spent above VT2</td><td>A lactic session comes every week from week 5</td></tr>
+</table>
+<p>When both Workbench indices are flagged, or neither is, the plan balances endurance and lactic sessions. When VT2 cannot be identified, endurance sessions are replaced by base sessions until a retest sets the heavy domain.</p>
+<div class="note">The two Workbench indices are working heuristics developed for the CPET Workbench. They are not established clinical standards, and neither has a normative range. They guide the emphasis of training; they do not diagnose anything.</div>
+</section>
+
+<section id="intensity">
+<h2>Step 3. Anchoring the intensities</h2>
+<p>Each training intensity is tied to the person's thresholds and is given three ways. Heart rate is the primary target for continuous work. RPE (0 to 10) leads in short efforts, where heart rate lags behind the work. The treadmill stage of the person's own test gives a starting speed and grade.</p>
+<table>
+  <tr><th>Intensity</th><th>Domain</th><th>Heart rate</th><th>RPE</th><th>Treadmill starting point</th></tr>
+  <tr><td>Easy aerobic</td><td>Moderate</td><td>Fatmax zone, never above VT1 − 10 bpm</td><td>2–3 (able to hold a conversation)</td><td>Any easy walk, cycle or jog</td></tr>
+  <tr><td>Base pieces</td><td>Moderate</td><td>Below VT1 − 10 bpm</td><td>3–4</td><td>The stage before the one where VT1 fell</td></tr>
+  <tr><td>Endurance pieces</td><td>Heavy</td><td>VT1 to the midpoint between VT1 and VT2; never above VT2</td><td>5–6</td><td>The stage that holds the VT1–VT2 midpoint, kept below VT2's stage</td></tr>
+  <tr><td>Lactic pieces</td><td>Severe</td><td>Above VT2, but set by effort because heart rate lags</td><td>8 (hard, not all-out)</td><td>The stage after the one where VT2 fell</td></tr>
+</table>
+<p>Easy targets sit 10 bpm under VT1 to allow for the upward drift of heart rate during steady exercise. Endurance targets stay in the lower half of the heavy domain because heart rate at VT2 drifts away from the maximal metabolic steady state during longer efforts (Iannetta et al., 2023). Users start at the listed stage and adjust the speed or grade until the effort matches the target RPE.</p>
+</section>
+
+<section id="sessions">
+<h2>Step 4. The sessions</h2>
+<h3>Interval weight training</h3>
+<p>Interval weight training follows the format of O'Shea (1987), in which each lift is followed directly by a cardio piece. The Workbench keeps that structure and cuts the doses to general-population levels. Each session pairs one lower-body lift with one upper-body lift, one push and one pull, and the two pairs alternate from session to session. One barbell serves the whole session.</p>
+<table>
+  <tr><th>Pair</th><th>Main lifts</th><th>Accessory circuit</th></tr>
+  <tr><td>A</td><td>Barbell Romanian deadlift (lower body, pull) and barbell bench press (upper body, push)</td><td>One-arm dumbbell row, dumbbell split squat, kettlebell farmer carry (30 m)</td></tr>
+  <tr><td>B</td><td>Barbell back squat (lower body, push) and barbell bent-over row (upper body, pull)</td><td>Dumbbell overhead press (or push-up), kettlebell Romanian deadlift, dead bug</td></tr>
+</table>
+<p>Every session runs the same way.</p>
+<ol>
+  <li>Warm-up of 8 minutes of easy walking, building to brisk, then one light set of each lift.</li>
+  <li>Rounds of the first lift, a treadmill piece and easy walking, then the second lift, a treadmill piece and easy walking.</li>
+  <li>The accessory circuit, 8–12 repetitions per exercise at RPE 5–6.</li>
+  <li>Cool-down of 5 minutes of easy walking.</li>
+</ol>
+<table>
+  <tr><th>Session type</th><th>Lift dose</th><th>Treadmill pieces</th><th>Recovery after each piece</th></tr>
+  <tr><td>Base</td><td>10–12 reps at about 50% of 5-RM, RPE 5 (empty bar or dumbbells while learning)</td><td>4 pieces of 2 min, then 3 min</td><td>1 min easy walking (2 min in the low band)</td></tr>
+  <tr><td>Endurance</td><td>12–15 reps at about 50% of 5-RM, RPE 5</td><td>4 pieces of 2 min, then 3 min (2.5 min in the low band; 4 min in weeks 10–11 when lactate metabolism is flagged)</td><td>1 min easy walking (2 min in the low band)</td></tr>
+  <tr><td>Lactic</td><td>6–8 reps at about 55% of 5-RM, RPE 6, moved with intent</td><td>4 × 20 s, building to 6 × 30 s, then 6 × 45 s in weeks 10–11 (6 × 30 s in the low band)</td><td>2 min easy walking (3 min in the low band)</td></tr>
+</table>
+<p>Base sessions stay at about 50% of 5-RM. Endurance and lactic loads rise by 5% of 5-RM every 2 weeks from week 4, to at most 15% above their starting load. Lactic efforts keep at least three times as much easy recovery as work, so a session never holds more than about 5 minutes of severe-domain work. That matches the low-volume interval protocols that improve fitness in the general population (Gillen et al., 2014; Hood et al., 2011; Wen et al., 2019).</p>
+<p>No session runs longer than 45 minutes (40 in the low band). When a session would run longer, the last round of the accessory circuit is dropped before any treadmill piece is cut.</p>
+<h3>Easy aerobic days</h3>
+<p>Easy days are continuous walking, cycling or jogging in the Fatmax zone at RPE 2–3. They start at 20 minutes (15 in the low band) and grow by 5 minutes every 2 weeks, to 35 minutes (30 in the low band, 40 in the high band).</p>
+</section>
+
+<section id="week">
+<h2>Step 5. Laying out the week</h2>
+<p>The fitness band sets the training days. Interval weight training days never fall on consecutive days, and easy or rest days sit between them.</p>
+<table>
+  <tr><th>Fitness band</th><th>Weeks 1–4</th><th>Weeks 5–11</th></tr>
+  <tr><td>Low</td><td>Mon IWT, Wed easy, Fri IWT</td><td>Mon IWT, Wed easy, Fri IWT, Sat optional easy</td></tr>
+  <tr><td>Typical</td><td>Mon IWT, Wed easy, Fri IWT</td><td>Mon IWT, Tue easy, Thu IWT, Sat easy</td></tr>
+  <tr><td>High</td><td>Mon IWT, Tue easy, Thu IWT, Sat easy</td><td>Mon IWT, Tue easy, Wed IWT, Fri IWT, Sat easy</td></tr>
+</table>
+<p>The needs from Step 2 decide which kind of interval weight training fills each IWT day.</p>
+<table>
+  <tr><th>Weeks</th><th>First IWT day</th><th>Second IWT day</th></tr>
+  <tr><td>1–4</td><td>Base</td><td>Base</td></tr>
+  <tr><td>5–11</td><td>Lactic when anaerobic capacity is flagged; endurance otherwise</td><td>Base in weeks 5 and 8, and through week 8 when the aerobic base is flagged. Otherwise endurance when lactate metabolism is flagged (lactic in weeks 7 and 10), endurance when anaerobic capacity is flagged, and lactic when neither is.</td></tr>
+  <tr><td>12</td><td>Base</td><td>Retest</td></tr>
+</table>
+<p>In even-numbered weeks the two session types swap days, so that both lift pairs meet both kinds of session. A third IWT day in the high band is a base session.</p>
+</section>
+
+<section id="progression">
+<h2>Step 6. Progression over 12 weeks</h2>
+<table>
+  <tr><th>Phase</th><th>Weeks</th><th>Purpose</th></tr>
+  <tr><td>Foundation</td><td>1–4</td><td>Learn the lifts and build the habit with base sessions and short easy days</td></tr>
+  <tr><td>Build</td><td>5–8</td><td>Add a training day and introduce endurance (and, without a base flag, lactic) sessions</td></tr>
+  <tr><td>Develop</td><td>9–11</td><td>Full doses of the session types the test calls for</td></tr>
+  <tr><td>Consolidate</td><td>12</td><td>A lighter week ending in a retest on the same protocol</td></tr>
+</table>
+<p>Weeks 4 and 8 are lighter. Base and endurance sessions drop to one round of each lift, the circuit drops to one round, and easy days are 5 minutes shorter. A person moves to the next week only when the current week felt manageable, and repeats a week after illness, poor sleep or unusual fatigue. The retest at week 12 updates every zone and produces the next program.</p>
+</section>
+
+<section id="example">
+<h2>Worked example</h2>
+<div class="example">
+<h3>The test</h3>
+<p>A 42-year-old man reached a peak VO2 of 39.1 mL/kg/min on a staged treadmill protocol, between the 50th and 75th FRIEND percentiles. VT1 fell at 167 bpm (81% of peak VO2, stage 3) and VT2 at 180 bpm (91% of peak VO2, stage 4). Peak heart rate was 186 bpm. His Fatmax zone ran from 101 to 121 bpm, with Fatmax at 33% of peak VO2. RER reached 1.0 at 67% of peak VO2, 24 points before VT2, and he spent 3.0 minutes above VT2.</p>
+<h3>The needs</h3>
+<ul>
+  <li>Fitness falls in the typical band, so he trains 3 days a week in weeks 1–4 and 4 days from week 5.</li>
+  <li>Fatmax sits below 40% of peak VO2, so the aerobic base is flagged. Base sessions continue through week 8, and lactic sessions start in week 9.</li>
+  <li>RER reaches 1.0 well before VT2, so lactate metabolism is not flagged. His time above VT2 exceeds 2 minutes, so anaerobic capacity is not flagged either. Endurance and lactic sessions are balanced once they begin.</li>
+</ul>
+<h3>The intensities</h3>
+<table>
+  <tr><th>Intensity</th><th>His target</th></tr>
+  <tr><td>Easy aerobic</td><td>101–121 bpm (Fatmax zone), RPE 2–3</td></tr>
+  <tr><td>Base pieces</td><td>Below 157 bpm, RPE 3–4, starting at stage 2 speed and grade</td></tr>
+  <tr><td>Endurance pieces</td><td>167–173 bpm, RPE 5–6, starting at stage 3 speed and grade</td></tr>
+  <tr><td>Lactic pieces</td><td>RPE 8, starting at stage 5 speed and grade</td></tr>
+</table>
+<h3>The plan</h3>
+<table>
+  <tr><th>Weeks</th><th>Monday</th><th>Midweek</th><th>Later in the week</th></tr>
+  <tr><td>1–4</td><td>IWT A, base</td><td>Wed easy, 20–25 min</td><td>Fri IWT B, base</td></tr>
+  <tr><td>5–8</td><td>IWT A, endurance or base</td><td>Tue easy, 25–30 min</td><td>Thu IWT B, base or endurance; Sat easy</td></tr>
+  <tr><td>9–11</td><td>IWT A, endurance or lactic</td><td>Tue easy, 35 min</td><td>Thu IWT B, lactic or endurance; Sat easy</td></tr>
+  <tr><td>12</td><td>IWT A, base</td><td>Wed easy, 25 min</td><td>Sat retest</td></tr>
+</table>
+<p>His aerobic time runs from about 70 minutes in week 1 to about 130 minutes by week 7, with lighter weeks 4 and 8. The Weekly plan tab of his report lists every set, piece and recovery for each day.</p>
+</div>
+</section>
+
+<section id="limits">
+<h2>Limits</h2>
+<ul>
+  <li>The plan is built from one test. Thresholds found automatically should be checked against the threshold panels before training starts.</li>
+  <li>The rules are written for apparently healthy adults on a staged treadmill protocol. They are not a clinical exercise prescription and assume pre-participation screening (Garber et al., 2011).</li>
+  <li>Interval weight training itself comes from coaching practice. Its doses here rest on general-population trials of short intervals and resistance training, not on a trial of interval weight training.</li>
+  <li>When heart rate seems out of line with effort, or heart rate rose less than expected on the test, the RPE targets take precedence.</li>
+  <li>Anyone who develops chest pain, unusual breathlessness, dizziness or palpitations should stop and seek medical advice.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ol class="refs">
+  <li>Achten, J., &amp; Jeukendrup, A. E. (2004). Optimizing fat oxidation through exercise and diet. <i>Nutrition, 20</i>(7-8), 716-727. <a href="https://doi.org/10.1016/j.nut.2004.04.005">doi:10.1016/j.nut.2004.04.005</a></li>
+  <li>Batacan, R. B., Jr., Duncan, M. J., Dalbo, V. J., Tucker, P. S., &amp; Fenning, A. S. (2017). Effects of high-intensity interval training on cardiometabolic health: a systematic review and meta-analysis of intervention studies. <i>British Journal of Sports Medicine, 51</i>(6), 494-503. <a href="https://doi.org/10.1136/bjsports-2015-095841">doi:10.1136/bjsports-2015-095841</a></li>
+  <li>Garber, C. E., et al. (2011). Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. <i>Medicine &amp; Science in Sports &amp; Exercise, 43</i>(7), 1334-1359. <a href="https://doi.org/10.1249/MSS.0b013e318213fefb">doi:10.1249/MSS.0b013e318213fefb</a></li>
+  <li>Gillen, J. B., Percival, M. E., Skelly, L. E., Martin, B. J., Tan, R. B., Tarnopolsky, M. A., &amp; Gibala, M. J. (2014). Three minutes of all-out intermittent exercise per week increases skeletal muscle oxidative capacity and improves cardiometabolic health. <i>PLoS ONE, 9</i>(11), e111489. <a href="https://doi.org/10.1371/journal.pone.0111489">doi:10.1371/journal.pone.0111489</a></li>
+  <li>Hood, M. S., Little, J. P., Tarnopolsky, M. A., Myslik, F., &amp; Gibala, M. J. (2011). Low-volume interval training improves muscle oxidative capacity in sedentary adults. <i>Medicine &amp; Science in Sports &amp; Exercise, 43</i>(10), 1849-1856. <a href="https://doi.org/10.1249/MSS.0b013e3182199834">doi:10.1249/MSS.0b013e3182199834</a></li>
+  <li>Iannetta, D., Marinari, G., &amp; Murias, J. M. (2023). Can the heart rate response at the respiratory compensation point be used to retrieve the maximal metabolic steady state? <i>Journal of Sports Sciences, 41</i>(10), 1025-1032. <a href="https://doi.org/10.1080/02640414.2023.2259206">doi:10.1080/02640414.2023.2259206</a></li>
+  <li>Jamnick, N. A., Pettitt, R. W., Granata, C., Pyne, D. B., &amp; Bishop, D. J. (2020). An examination and critique of current methods to determine exercise intensity. <i>Sports Medicine, 50</i>(10), 1729-1756. <a href="https://doi.org/10.1007/s40279-020-01322-8">doi:10.1007/s40279-020-01322-8</a></li>
+  <li>Kaminsky, L. A., Arena, R., &amp; Myers, J. (2015). Reference standards for cardiorespiratory fitness measured with cardiopulmonary exercise testing: data from FRIEND. <i>Mayo Clinic Proceedings, 90</i>(11), 1515-1523. <a href="https://doi.org/10.1016/j.mayocp.2015.07.026">doi:10.1016/j.mayocp.2015.07.026</a></li>
+  <li>O'Shea, P. (1987). Interval weight training: a scientific approach to cross-training for athletic strength fitness. <i>National Strength &amp; Conditioning Association Journal, 9</i>(2), 53. <a href="https://doi.org/10.1519/0744-0049(1987)009%3C0053:IWTASA%3E2.3.CO;2">doi:10.1519/0744-0049(1987)009&lt;0053:IWTASA&gt;2.3.CO;2</a></li>
+  <li>Vainshelboim, B., Arena, R., Kaminsky, L. A., &amp; Myers, J. (2020). Reference standards for ventilatory threshold measured with cardiopulmonary exercise testing: the FRIEND registry. <i>Chest, 157</i>(6), 1531-1537. <a href="https://doi.org/10.1016/j.chest.2019.11.022">doi:10.1016/j.chest.2019.11.022</a></li>
+  <li>Weatherwax, R. M., Nelson, M. C., &amp; Dalleck, L. C. (2024). The impact of personalized versus standardized cardiorespiratory and muscular training on health-related outcomes and rate of responders. <i>Journal of Sports Science and Medicine, 23</i>, 209-218. <a href="https://doi.org/10.52082/jssm.2024.209">doi:10.52082/jssm.2024.209</a></li>
+  <li>Wen, D., Utesch, T., Wu, J., Robertson, S., Liu, J., Hu, G., &amp; Chen, H. (2019). Effects of different protocols of high intensity interval training for VO2max improvements in adults: a meta-analysis of randomised controlled trials. <i>Journal of Science and Medicine in Sport, 22</i>(8), 941-947. <a href="https://doi.org/10.1016/j.jsams.2019.01.013">doi:10.1016/j.jsams.2019.01.013</a></li>
+</ol>
+</section>
+</main>
+<footer>CPET Workbench v1.0 by Derek A. Crawford, PhD. Code under the MIT License; interpretation text and rules under CC BY-NC 4.0. For education and training use; not a medical diagnosis.</footer>
+</body>
+</html>
