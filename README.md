@@ -8,8 +8,8 @@ There are two versions of the site.
 
 | Site | Address | What you get |
 |---|---|---|
-| **CPET Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/` | The CPET report, with results, figures and normative comparisons |
-| **CPET Assessment Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/interpret.html` | The same report, titled the CPET Interpretation and Prescription Report, with an added Interpretation tab |
+| **CPET Workbench** | [https://dcrawforducm.github.io/CPET-Workbench/](https://dcrawforducm.github.io/CPET-Workbench/) | The CPET report, with results, figures and normative comparisons |
+| **CPET Assessment Workbench** | [https://dcrawforducm.github.io/CPET-Workbench/interpret.html](https://dcrawforducm.github.io/CPET-Workbench/interpret.html) | The same report, titled the CPET Interpretation and Prescription Report, with an added Interpretation tab |
 
 Use the CPET Workbench for the results alone, and the CPET Assessment Workbench when you also want an interpretation and a starting exercise prescription.
 
@@ -114,7 +114,7 @@ The thresholds are a starting point for your own reading. Always look at the thr
 
 ### How the prescription is built
 
-The page `logic.html` (linked at the bottom of both sites) walks through every rule the Workbench uses to turn a test into the prescription and the 12-week program, with a worked example.
+The guide at [https://dcrawforducm.github.io/CPET-Workbench/logic.html](https://dcrawforducm.github.io/CPET-Workbench/logic.html) walks through every rule the Workbench uses to turn a test into the prescription and the 12-week program, with a worked example. It is linked at the bottom of both sites and from the "How this prescription is built" button in every Assessment Workbench report.
 
 ### The Interpretation tab (CPET Assessment Workbench)
 
@@ -170,7 +170,7 @@ The CPET Workbench was designed and developed by Derek A. Crawford, PhD. The ana
 
 ### How to cite
 
-Crawford, D. A. (2026). *CPET Workbench* (Version 1.0) [Computer software].
+Crawford, D. A. (2026). *CPET Workbench* (Version 1.0) [Computer software]. https://dcrawforducm.github.io/CPET-Workbench/
 
 ### License
 
