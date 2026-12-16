@@ -1800,30 +1800,30 @@ if (isTRUE(INTERPRET)) {
   iwt_session <- function(w, type, pair) {
     pr <- pairs[[pair]]
     if (type == "L") { d <- l_dose(w); n <- d[1]; piece <- d[2] / 60; rest <- l_rest; lift <- 0.75; rb <- c(2, 3)
-      cardio <- sprintf("%d s hard (RPE 8, not all-out)%s", d[2], if (is.finite(st_l)) paste0(", about ", stage_txt(st_l)) else "")
+      cardio <- sprintf("%d s hard (RPE 8, not all-out)", d[2])
       reps <- "6–8"; load <- pct5(w, 55); rpe <- "RPE 6, moved with intent"
     } else if (type == "E") { n <- if (w %in% c(4, 8)) 2 else 4; piece <- e_piece(w); rest <- e_rest; lift <- 1; rb <- c(1, 3)
-      cardio <- sprintf("%s at %s (RPE 5–6)%s", mmss(piece), thr_hr, if (is.finite(st_e)) paste0(", about ", stage_txt(st_e)) else "")
+      cardio <- sprintf("%s at %s (RPE 5–6)", mmss(piece), thr_hr)
       reps <- "12–15"; load <- pct5(w, 50); rpe <- "RPE 5"
     } else { n <- if (w %in% c(4, 8, 12)) 2 else 4; piece <- b_piece(w); rest <- e_rest; lift <- 1; rb <- c(1, 3)
-      cardio <- sprintf("%s brisk at %s (RPE 3–4)%s", mmss(piece), mod_hr, if (is.finite(st_b)) paste0(", about ", stage_txt(st_b)) else "")
+      cardio <- sprintf("%s brisk at %s (RPE 3–4)", mmss(piece), mod_hr)
       reps <- "10–12"; load <- 50; rpe <- if (w <= 2) "RPE 4–5; learn the movement, starting with the empty bar or dumbbells" else "RPE 5"
     }
     rounds <- n / 2
     trans <- 3                                                   # easy walking between the two lift blocks (O'Shea rested 5 min)
     aer <- 8 + n * (piece + rest) + trans + 5
     circ <- if (w <= 4 || w %in% c(8, 12)) 1 else if (w <= 8 || low) 2 else 3
-    circ_card <- 2; circ_rec <- 1.5                               # each circuit round ends with a short treadmill piece (O'Shea's interval circuit)
+    circ_card <- 2; circ_rec <- 1.5                               # each circuit round ends with a short free-exercise piece (O'Shea's interval circuit)
     whole <- function(k) aer + 3 + n * lift + k * (4 + circ_card + circ_rec)
     while (circ > 1 && whole(circ) > ses_cap + 2) circ <- circ - 1   # at least one circuit round is always kept
     steps <- c(
-      "Warm-up: 8 min easy walking, building to brisk, then one light set of each lift",
-      sprintf("Block 1, %d round%s: %s × %s (%s, about %d%% of 5-RM) → treadmill %s → %s",
+      "Warm-up: 8 min of easy free exercise, building to brisk, then one light set of each lift",
+      sprintf("Block 1, %d round%s: %s × %s (%s, about %d%% of 5-RM) → free exercise %s → %s",
               rounds, if (rounds > 1) "s" else "", pr$lifts[1], reps, rpe, load, cardio, rec_txt(rb[1], rb[2])),
       sprintf("Transition: %d min easy walking while the bar is changed", trans),
-      sprintf("Block 2, %d round%s: %s × %s (%s, about %d%% of 5-RM) → treadmill %s → %s",
+      sprintf("Block 2, %d round%s: %s × %s (%s, about %d%% of 5-RM) → free exercise %s → %s",
               rounds, if (rounds > 1) "s" else "", paste0(toupper(substr(pr$lifts[2], 1, 1)), substring(pr$lifts[2], 2)), reps, rpe, load, cardio, rec_txt(rb[1], rb[2])),
-      if (circ > 0) sprintf("Accessory circuit %s, %d round%s: %s, 8–12 reps each at RPE 5–6 with 30–45 s between exercises; each round ends with %d min on the treadmill at %s (RPE 3–4), then %s",
+      if (circ > 0) sprintf("Accessory circuit %s, %d round%s: %s, 8–12 reps each at RPE 5–6 with 30–45 s between exercises; each round ends with %d min of free exercise at %s (RPE 3–4), then %s",
                             pair, circ, if (circ > 1) "s" else "", pr$circuit, circ_card, mod_hr, rec_txt(1, 2)),
       "Cool-down: 5 min easy walking")
     list(title = sprintf("Interval weight training %s (%s)", pair, type_name[[type]]), steps = steps,
@@ -1859,11 +1859,11 @@ if (isTRUE(INTERPRET)) {
                   "Interval weight training: lactic day", "Lift pairs (one barbell)", "Accessory circuits", "Weekly volume", "Retest"),
     Target = c(sprintf("%d days a week in weeks 1–4 (%s), then %d (%s)", n_days(1), day_list(1), n_days(6), day_list(6)),
                paste0(easy_tgt, "; RPE 2–3 (able to hold a conversation)"),
-               paste0("Moderate domain, below VT1: ", mod_hr, ", RPE 3–4", if (is.finite(st_b)) paste0("; about stage ", st_b, " of this test") else ""),
+               paste0("Moderate domain, below VT1: ", mod_hr, ", RPE 3–4", if (is.finite(st_b)) paste0("; on a treadmill, about stage ", st_b, " of this test") else ""),
                if (!is.na(thr_hr)) paste0("Heavy domain: ", thr_hr, " (between VT1 and VT2; stay under VT2 at ", fmt0(hr_vt2), " bpm); RPE 5–6",
-                                          if (is.finite(st_e)) paste0("; about stage ", st_e, " of this test") else "") else "VT2 not identified; base days are used instead",
+                                          if (is.finite(st_e)) paste0("; on a treadmill, about stage ", st_e, " of this test") else "") else "VT2 not identified; base days are used instead",
                paste0("Severe domain: RPE 8, hard but not all-out", if (is.finite(hr_vt2)) paste0(" (above VT2 at ", fmt0(hr_vt2), " bpm; heart rate lags in short efforts, so go by effort)") else "",
-                      if (is.finite(st_l)) paste0("; about stage ", st_l, " of this test") else ""),
+                      if (is.finite(st_l)) paste0("; on a treadmill, about stage ", st_l, " of this test") else ""),
                "Pair A: barbell Romanian deadlift (lower body, pull) and bench press (upper body, push). Pair B: barbell back squat (lower body, push) and bent-over row (upper body, pull)",
                paste0("Circuit A: ", pairs$A$circuit, ". Circuit B: ", pairs$B$circuit, ". 8–12 reps, RPE 5–6"),
                sprintf("About %d min of aerobic time in week 1, rising to about %d min", aer_first, aer_peak), "8–12 weeks"),
@@ -1874,8 +1874,8 @@ if (isTRUE(INTERPRET)) {
              paste0("From week 5", if (e_pri) ", most IWT weeks (priority: lactate metabolism)" else "", "; 4 pieces of ", if (low) "2 to 2.5 min" else if (e_pri) "2 to 3 min, then 4 min in weeks 10–11" else "2 to 3 min",
                     if (is.finite(rec_hr)) paste0(", then easy walking until heart rate falls to about ", fmt0(rec_hr), " bpm (1–3 min)") else ", 1–3 min easy walking after each"),
              paste0(if (l_pri) "From week 5, every week (priority: anaerobic capacity)" else if (base_need) "From week 9, most weeks (base days come first)" else "From week 6 in most weeks", if (low) "; 4 × 20 s building to 4 × 30 s" else "; 4 × 20 s building to 6 × 30 s, then 6 × 45 s in weeks 10–11", if (is.finite(rec_hr)) paste0(", then easy walking until heart rate falls to about ", fmt0(rec_hr), " bpm (2–3 min)") else ", 2–3 min easy walking after each"),
-             "Two blocks per session (after O'Shea, 1987): all rounds of the first lift, each set followed straight away by a treadmill piece, then 3 min easy walking, then all rounds of the second lift. Pairs alternate session by session. Start at about 50% of 5-RM (55% on lactic days) and add 5% of 5-RM every 2 weeks.",
-             sprintf("After the two lift blocks; each round ends with 2 min on the treadmill below VT1 (after O'Shea's interval circuit). 1 round in weeks 1–4, then up to %d; extra rounds are dropped first if a session would pass %d min, but one round always stays", if (low) 2 else 3, ses_cap),
+             "Two blocks per session (after O'Shea, 1987): all rounds of the first lift, each set followed straight away by a free-exercise piece (run, row, bike or ski), then 3 min easy walking, then all rounds of the second lift. Pairs alternate session by session. Start at about 50% of 5-RM (55% on lactic days) and add 5% of 5-RM every 2 weeks.",
+             sprintf("After the two lift blocks; each round ends with 2 min of free exercise below VT1 (after O'Shea's interval circuit). 1 round in weeks 1–4, then up to %d; extra rounds are dropped first if a session would pass %d min, but one round always stays", if (low) 2 else 3, ses_cap),
              "Rises gradually, with lighter weeks 4, 8 and 12",
              "Repeat the test on the same protocol to update zones and the next program"),
     Basis = c("Garber et al. (2011)", "Achten and Jeukendrup (2004); Garber et al. (2011)", "O'Shea (1987); Weatherwax et al. (2024)",
@@ -1895,9 +1895,9 @@ if (isTRUE(INTERPRET)) {
     if (is.na(thr_hr)) "VT2 was not identified, so endurance days are replaced by base days; retest to set the heavy domain." else NULL)
   program_notes <- c(
     paste("Why this plan:", paste(need_txt, collapse = " ")),
-    "Interval weight training follows the structure of O'Shea (1987): each lift is its own block, every set goes straight into a treadmill piece, recovery lasts until heart rate falls to a set value, the second lift's block follows after 3 min of easy walking, and the accessory circuit ends each round with a short treadmill piece. O'Shea wrote for trained athletes (pieces of 1.5–3 min at 90–95% of age-predicted maximum heart rate after lifts at 60–90% of 1-RM), so the Workbench keeps his structure but uses threshold-anchored, general-population doses. Base days stay below VT1, endurance days sit between VT1 and VT2, and lactic days go above VT2. Pieces below VT2 last 2–3 min, and efforts above VT2 last 20–45 s with at least three times as much recovery (Gillen et al., 2014; Wen et al., 2019).",
+    "Interval weight training follows the structure of O'Shea (1987): each lift is its own block, every set goes straight into a piece of free exercise, recovery lasts until heart rate falls to a set value, the second lift's block follows after 3 min of easy walking, and the accessory circuit ends each round with a short treadmill piece. O'Shea wrote for trained athletes (pieces of 1.5–3 min at 90–95% of age-predicted maximum heart rate after lifts at 60–90% of 1-RM), so the Workbench keeps his structure but uses threshold-anchored, general-population doses. Base days stay below VT1, endurance days sit between VT1 and VT2, and lactic days go above VT2. Pieces below VT2 last 2–3 min, and efforts above VT2 last 20–45 s with at least three times as much recovery (Gillen et al., 2014; Wen et al., 2019).",
     "Each IWT session pairs a lower-body lift with an upper-body lift, one push and one pull, and the two pairs alternate. One barbell serves the whole session. If the empty bar is more than the target load, use dumbbells until it is not.",
-    "Treadmill settings refer to the stages of this test. Start at that speed and grade, then adjust up or down so the effort matches the target RPE.",
+    "Free exercise is O'Shea's term for the continuous piece after each set. It can be running, rowing, cycling (an air bike included) or skiing; heart rate and RPE set the effort on any of them. The heart rates come from a treadmill test, and on a bike, rower or ski ergometer heart rate at the same effort usually runs somewhat lower, so let RPE lead there. On a treadmill, the stages listed in the prescription give a starting speed and grade.",
     "Move to the next week only when the current week felt manageable; repeat a week after illness, poor sleep or unusual fatigue.",
     if (!chrono_ok && !is.na(pct_apmhr)) "Heart rate rose less than expected on this test, so use the RPE targets if heart rate seems out of line." else NULL,
     "Stop and seek medical advice for chest pain, unusual breathlessness, dizziness or palpitations.")
@@ -2213,7 +2213,7 @@ report <- tags$html(
         tags$p(class = "lead", "This interpretation is an educational summary generated by rules from one test. It is not a medical diagnosis.")),
 
       if (!is.null(interp)) panel("plan", "Weekly plan",
-        tags$p(class = "lead", "Choose the week you are in to see each day's session. Heart rates, RPE and treadmill stages come from this test."),
+        tags$p(class = "lead", "Choose the week you are in to see each day's session. Free exercise means any continuous mode (run, row, bike or ski); the heart rates and RPE come from this test."),
         div(class = "weekpick", tags$label(`for` = "weeksel", "Week "),
             tags$select(id = "weeksel", lapply(interp$program_weeks, function(z)
               tags$option(value = z$week, paste0("Week ", z$week, " · ", z$phase))))),

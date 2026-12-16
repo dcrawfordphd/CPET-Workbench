@@ -109,7 +109,7 @@ The thresholds are a starting point for your own reading. Always look at the thr
 | Fat oxidation | Fat and carbohydrate oxidation, the crossover point and Fatmax |
 | Training zones | Heart rate zones from the thresholds (the three-domain model, or two zones when VT1 is not found), plus the Fatmax zone |
 | Interpretation | *CPET Assessment Workbench only* (see below) |
-| Weekly plan | *CPET Assessment Workbench only.* Choose a week to see each day's session: lifts, loads, treadmill pieces, recoveries and easy days |
+| Weekly plan | *CPET Assessment Workbench only.* Choose a week to see each day's session: lifts, loads, free-exercise pieces, recoveries and easy days |
 | Data & methods | Data cleaning, settings, the methods used and references |
 
 ### How the prescription is built
@@ -124,7 +124,7 @@ The Assessment Workbench adds a rule-based interpretation of the results.
 - **Areas to improve**, with the evidence behind each.
 - **A starting exercise prescription** with heart rate and RPE targets built from the person's own thresholds.
 - **A 12-week program built from the test.** The fitness band sets the training days (3 to 5 a week, two of them interval weight training, as O'Shea recommended), and the test's needs decide what each day holds.
-  - **Interval weight training from week 1.** Each session pairs a lower-body and an upper-body barbell lift, one push and one pull (Romanian deadlift with bench press, or back squat with bent-over row, alternating). Each lift is its own block (after O'Shea, 1987): every set goes straight into a short treadmill piece, recovery walking lasts until heart rate falls to the top of the person's Fatmax zone, the second lift's block follows after 3 minutes of easy walking, and an accessory circuit, each round ending with 2 minutes on the treadmill, finishes the session.
+  - **Interval weight training from week 1.** Each session pairs a lower-body and an upper-body barbell lift, one push and one pull (Romanian deadlift with bench press, or back squat with bent-over row, alternating). Each lift is its own block (after O'Shea, 1987): every set goes straight into a short piece of free exercise (O'Shea's term; run, row, bike or ski), recovery walking lasts until heart rate falls to the top of the person's Fatmax zone, the second lift's block follows after 3 minutes of easy walking, and an accessory circuit, each round ending with 2 minutes of free exercise, finishes the session.
   - **Three session types.** Base sessions stay below VT1 (weeks 1 to 4 for everyone). Endurance sessions sit between VT1 and VT2 (pieces of 2 to 3 minutes). Lactic sessions go above VT2 (20 to 45 seconds with at least three times as much easy recovery).
   - **Easy aerobic days** in the Fatmax zone, starting at 15 to 20 minutes and building to 30 to 40.
   - Weeks 4, 8 and 12 are lighter, no interval weight training session runs longer than about 50 minutes, one barbell is enough, and the program ends with a retest.
