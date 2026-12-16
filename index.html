@@ -3,40 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CPET Workbench | Human Performance Lab at UCM</title>
+<title>CPET Workbench | CPET Workbench</title>
 <style>
-  :root { --red: #CF202E; --black: #000; --gray: #A7A9AC; --light: #CBCCC9; --text: #4D4D4F; }
+  :root { --brown: #4E3629; --cardinal: #C00404; --dark: #8A1C14; --gold: #FFC72C; --cream: #FAF6EE; --panel: #FFFDF8;
+          --ink: #2B1D14; --rule: #E6DCC8; --sand: #F3EBDD; --muted: #59626A; --gray: #98A4AE; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #111; background: #fff; }
-  header { background: var(--black); color: #fff; padding: 22px 32px 18px; border-bottom: 6px solid var(--red); }
-  header .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #ddd; }
-  header h1 { margin: 4px 0 0; font-size: 26px; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--cream); }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; }
+  header { background: var(--brown); color: var(--cream); padding: 22px 32px 18px; border-bottom: 6px solid var(--gold); }
+  header .org { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  header h1 { margin: 4px 0 0; font-size: 28px; }
+  header .by { margin-top: 6px; font-size: 13px; color: var(--sand); }
   main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; }
-  .panel { border-top: 3px solid var(--red); background: #f6f6f6; padding: 18px 20px; margin-bottom: 18px; }
-  .panel h2 { margin: 0 0 8px; font-size: 18px; }
-  .drop { border: 2px dashed var(--gray); background: #fff; padding: 28px; text-align: center; cursor: pointer; }
-  .drop.over { border-color: var(--red); background: #fff5f5; }
+  .panel { border-top: 3px solid var(--gold); background: var(--panel); border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
+           border-bottom: 1px solid var(--rule); padding: 18px 20px; margin-bottom: 18px; }
+  .panel h2 { margin: 0 0 8px; font-size: 21px; color: var(--brown); }
+  .drop { border: 2px dashed var(--gray); background: var(--cream); padding: 28px; text-align: center; cursor: pointer; }
+  .drop.over { border-color: var(--brown); background: var(--sand); }
   .drop.disabled { opacity: .55; cursor: wait; }
-  .drop strong { color: var(--red); }
+  .drop strong { color: var(--brown); }
   button { font: inherit; border: 0; padding: 9px 16px; margin-right: 8px; cursor: pointer; }
-  button.primary { background: var(--red); color: #fff; }
-  button.secondary { background: var(--black); color: #fff; }
+  button.primary { background: var(--brown); color: var(--cream); }
+  button.secondary { background: var(--sand); color: var(--brown); border: 1px solid var(--brown); }
   button:disabled { opacity: .4; cursor: default; }
-  #status { font-size: 14px; color: var(--text); margin-top: 10px; min-height: 1.4em; }
-  #status.error { color: var(--red); font-weight: bold; }
-  .bar { height: 6px; background: var(--light); margin-top: 8px; overflow: hidden; }
-  .bar span { display: block; height: 100%; width: 0; background: var(--red); transition: width .4s; }
-  .note { font-size: 13px; color: var(--text); }
+  #status { font-size: 14px; color: var(--muted); margin-top: 10px; min-height: 1.4em; }
+  #status.error { color: var(--cardinal); font-weight: bold; }
+  .bar { height: 6px; background: var(--rule); margin-top: 8px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .4s; }
+  .note { font-size: 13px; color: var(--muted); }
   #actions { display: none; margin-bottom: 12px; }
-  #report { width: 100%; height: 85vh; border: 1px solid var(--light); display: none; }
-  details { font-size: 13px; color: var(--text); margin-top: 10px; }
-  pre { white-space: pre-wrap; font-size: 12px; background: #fff; padding: 8px; max-height: 240px; overflow: auto; }
+  #report { width: 100%; height: 85vh; border: 1px solid var(--rule); display: none; background: var(--cream); }
+  details { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  pre { white-space: pre-wrap; font-size: 12px; background: var(--panel); padding: 8px; max-height: 240px; overflow: auto; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--cardinal); }
 </style>
 </head>
 <body>
 <header>
-  <div class="org">University of Central Missouri · Human Performance Lab</div>
+  <div class="org">CPET Workbench</div>
   <h1>CPET Workbench</h1>
+  <div class="by">Developed by Derek A. Crawford, PhD</div>
 </header>
 <main>
   <div class="panel">
@@ -56,8 +63,11 @@
   </div>
   <iframe id="report" title="CPET report"></iframe>
 </main>
+<footer>CPET Workbench v1.0 by Derek A. Crawford, PhD. Code under the MIT License; interpretation text and rules under CC BY-NC 4.0. For education and training use; not a medical diagnosis.</footer>
 <script type="text/plain" id="engine-copy">## =============================================================================
-## CPET report with whippr: treadmill test, no work rate, UCM colors
+## CPET Workbench: CPET report with whippr for treadmill tests (no work rate)
+## Developed by Derek A. Crawford, PhD. Code: MIT License. Interpretation text
+## and rules: CC BY-NC 4.0.
 ## -----------------------------------------------------------------------------
 ## Reads a breath-by-breath export from the metabolic cart, runs every whippr
 ## analysis that does not need a work rate, and writes a self-contained HTML
@@ -111,8 +121,8 @@ MVV_FACTOR <- 35            # MVV estimated as FEV1 x 35 (as in the FRIEND peak 
 INTERPRET <- FALSE
 
 # Report heading
-INSTITUTION <- "University of Central Missouri"
-LAB_NAME    <- "Human Performance Lab"
+WORKBENCH_VERSION <- "1.0"
+LAB_NAME    <- NULL        # optional: a lab or practice name to print under the report title
 
 # Participant. NULL = read from the file header.
 AGE <- NULL; SEX <- NULL; HEIGHT_CM <- NULL; BODY_MASS_KG <- NULL; TEST_DATE <- NULL
@@ -136,7 +146,7 @@ if (exists(".cpet_overrides", inherits = FALSE))
   for (.k in names(.cpet_overrides)) assign(.k, .cpet_overrides[[.k]])
 
 
-## ---- 1. Packages and UCM colors ---------------------------------------------
+## ---- 1. Packages and colors -------------------------------------------------
 
 `%||%` <- function(a, b) if (is.null(a)) b else a   # built into R 4.4+, defined here for older R
 
@@ -151,34 +161,38 @@ suppressPackageStartupMessages({
 })
 if (packageVersion("whippr") < "1.0.0") stop("This script needs whippr 1.0.0 or later.")
 
-# Official UCM colors (ucmo.edu, UCM Colors): UCM Red (PMS 186) #CF202E,
-# UCM Black #000000, UCM Gray #A7A9AC; approved accents #9D373C and #CBCCC9.
-UCM <- c(red = "#CF202E", black = "#000000", gray = "#A7A9AC",
-         dark_red = "#9D373C", light_gray = "#CBCCC9", text_gray = "#4D4D4F")
+# CPET Workbench palette: seal brown, cardinal and gold on cream. Text colors
+# meet WCAG AA contrast on the cream background; gold is used only for fills.
+WB <- c(brown = "#4E3629", cardinal = "#C00404", dark_cardinal = "#8A1C14", gold = "#FFC72C",
+        cream = "#FAF6EE", panel = "#FFFDF8", ink = "#2B1D14", rule = "#E6DCC8", sand = "#F3EBDD",
+        muted = "#59626A", gray = "#98A4AE", gold_tint = "#FBE7A9", tan = "#D9C3A0", cardinal_tint = "#F2C4C0")
+# Names used by the figure code below
+WB <- c(WB, black = WB[["brown"]], red = WB[["cardinal"]], dark_red = WB[["dark_cardinal"]],
+        light_gray = WB[["rule"]], text_gray = WB[["muted"]])
 
-# Every whippr plot takes its colors from one internal palette. Add a "ucm"
-# palette and select it. The data and the answers are drawn in UCM Red, a
-# second series in black, and the breaths left out as outliers in UCM Gray.
+# Every whippr plot takes its colors from one internal palette. Add a
+# "workbench" palette and select it. The data and the answers are drawn in
+# cardinal, a second series in brown, and the breaths left out as outliers in gray.
 local({
   ns <- asNamespace("whippr")
   pal <- get("whippr_palettes", envir = ns)
-  pal$ucm <- c(paper = "#ffffff", ink = UCM[["black"]], muted = UCM[["text_gray"]],
-               faint = UCM[["light_gray"]], curve = UCM[["red"]],
-               second = UCM[["black"]], accent = UCM[["red"]],
-               outlier = UCM[["gray"]])
+  pal$workbench <- c(paper = WB[["cream"]], ink = WB[["ink"]], muted = WB[["muted"]],
+                     faint = WB[["rule"]], curve = WB[["cardinal"]],
+                     second = WB[["brown"]], accent = WB[["cardinal"]],
+                     outlier = WB[["gray"]])
   utils::assignInNamespace("whippr_palettes", pal, ns = "whippr")
-  # plot_thresholds() has its own two line colors: GET in black, RCP in dark red
+  # plot_thresholds() has its own two line colors: GET in brown, RCP in cardinal
   pt <- get("plot_thresholds", envir = ns)
   src <- deparse(pt)
-  src <- sub('"#5681c4"', paste0('"', UCM[["black"]], '"'), src, fixed = TRUE)
-  src <- sub('"#ff7070"', paste0('"', UCM[["dark_red"]], '"'), src, fixed = TRUE)
+  src <- sub('"#5681c4"', paste0('"', WB[["black"]], '"'), src, fixed = TRUE)
+  src <- sub('"#ff7070"', paste0('"', WB[["cardinal"]], '"'), src, fixed = TRUE)
   new_pt <- eval(parse(text = src), envir = ns)
   environment(new_pt) <- ns
   utils::assignInNamespace("plot_thresholds", new_pt, ns = "whippr")
 })
-options(whippr.style = "ucm")
+options(whippr.style = "workbench")
 # library(whippr) keeps its own copy of exported functions, so call the patched one
-plot_thresholds_ucm <- get("plot_thresholds", envir = asNamespace("whippr"))
+plot_thresholds_wb <- get("plot_thresholds", envir = asNamespace("whippr"))
 
 dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
 fig_dir <- file.path(OUTPUT_DIR, "figures"); dir.create(fig_dir, showWarnings = FALSE)
@@ -531,8 +545,8 @@ row_of <- function(threshold, method, r, vo2 = if (!is.null(r)) r$bp else NA) da
   p = if (is.null(r)) NA else r$p, Counts = !is.null(r) && is.finite(vo2) && r$p < 0.05, check.names = FALSE)
 median_of <- function(rows) if (sum(rows$Counts) >= 2) stats::median(rows$`VO2 at breakpoint`[rows$Counts]) else NA
 
-# RCP markers. VE/VCO2 and PETCO2 are searched against time (as on the course
-# worksheets), after their turning point (the low point of VE/VCO2, the high
+# RCP markers. VE/VCO2 and PETCO2 are searched against time (as in a visual
+# read), after their turning point (the low point of VE/VCO2, the high
 # point of PETCO2, from a smoothed curve), as two joined lines, so the
 # breakpoint is the sharpest sustained bend after isocapnic buffering rather than
 # the first small drift. Near the end of a test VO2 changes little, so a bend
@@ -564,7 +578,7 @@ t_rcp <- if (!is.na(rcp_cand) && length(rcp_times)) stats::median(rcp_times) els
 
 # GET markers below the RCP (V-slope uses only data below the RCP, as in Beaver et al., 1986)
 below <- if (is.na(t_rcp)) rep(TRUE, length(bx)) else tx < t_rcp       # the test before the RCP
-# VE/VO2 and PETO2 are fitted against time (as on the course worksheets), then converted to VO2
+# VE/VO2 and PETO2 are fitted against time (as in a visual read), then converted to VO2
 g_eq <- onset_fit(tx[below], eqo2[below], change = +1, after_sign = +1)
 g_po <- if (has("peto2")) onset_fit(tx[below], b10[[COLS$peto2]][below], change = +1, after_sign = +1) else NULL
 get_rows <- rbind(
@@ -765,7 +779,7 @@ for (nm in c("GET", "RCP")) {
     vt = if (has("vt")) sec[[COLS$vt]][i] else NA, rer = if (has("rer")) sec[[COLS$rer]][i] else NA,
     pct = 100 * v / peak$vo2max_absolute, hr = hr_at(v)))
 }
-thr_col <- c(GET = UCM[["black"]], RCP = UCM[["dark_red"]])
+thr_col <- c(GET = WB[["brown"]], RCP = WB[["cardinal"]])
 add_thr <- function(p, axis, scale = 1, label = TRUE) {
   if (is.null(thr_pts)) return(p)
   # GET labelled left of its line and RCP right of it, so that close lines stay readable
@@ -856,9 +870,9 @@ if (!is.null(fat_markers)) {
 }
 
 
-## ---- 6c. Course measures (KIN 4870 worksheets) ------------------------------------
-# The measures that the KIN 4870 CPET worksheets ask for, with the normative
-# values printed on those worksheets. Times are given on the cart clock (time in
+## ---- 6c. Workbench measures --------------------------------------------------------
+# The interpretive measures of the Workbench, with FRIEND normative values
+# where they exist. Times are given on the cart clock (time in
 # the file, as in the exported spreadsheet) and as time into the test.
 
 fmt <- function(x, d = 2) {
@@ -959,12 +973,12 @@ ref_row <- function(tab) {
   t <- tab[[SEX]]; r <- decade(AGE, rownames(t)); list(age = r, cuts = unlist(t[r, ]), pcts = as.numeric(names(t)))
 }
 
-# Fitness: relative peak VO2 against the FRIEND table on the worksheet
+# Fitness: relative peak VO2 against the FRIEND table
 rv <- ref_row(friend_vo2)
 vo2_band <- if (is.null(rv)) "–" else band_of(rel_peak, rv$cuts, rv$pcts)
 vo2_p50  <- if (is.null(rv)) NA else rv$cuts[["50"]]
 
-# Thresholds in the worksheet layout
+# Thresholds
 thr_info <- function(nm) {
   if (is.null(thr_pts) || !nm %in% thr_pts$name) return(NULL)
   thr_pts[thr_pts$name == nm, , drop = FALSE]
@@ -980,7 +994,7 @@ ws_thr <- do.call(rbind, lapply(list(list("VT1 (gas exchange threshold)", vt1), 
                `% Peak VO2` = if (is.null(r)) NA else r$pct, check.names = FALSE)
   }))
 
-# Cardiovascular: chronotropic response and O2 pulse (HR, O2 pulse and chronotropic worksheet)
+# Cardiovascular: chronotropic response and O2 pulse
 base_hr <- if (has("hr")) df[[COLS$hr]][df[[time_col]] <= BASELINE_LENGTH] else NULL
 hr_rest <- HR_REST %||% (if (length(base_hr) && any(!is.na(base_hr))) round(stats::median(base_hr, na.rm = TRUE)) else NA)
 hr_rest_src <- if (!is.null(HR_REST)) "entered" else "median HR of the standing baseline (higher than a seated resting HR)"
@@ -1012,7 +1026,7 @@ if (!is.null(o2p)) {
 }
 hr_peak_t <- if (has("hr")) sec[[time_col]][which.max(sec[[COLS$hr]])] else NA
 
-# Ventilatory: VT-VE, breathing reserve and VE/VCO2 slope (ventilatory limitation worksheet)
+# Ventilatory: VT-VE, breathing reserve and VE/VCO2 slope
 fev1_used <- FEV1 %||% (if (exists("fev1_pred") && isTRUE(is.finite(fev1_pred))) fev1_pred else NA)
 fev1_src  <- if (!is.null(FEV1)) "measured" else if (is.finite(fev1_used)) "predicted (GLI Global)" else "not available"
 vt_peak   <- if (has("vt")) max(sec[[COLS$vt]], na.rm = TRUE) else NA
@@ -1029,11 +1043,11 @@ slope_fit <- function(upto) {
   c(slope = unname(stats::coef(f)[2]) / (if (vo2_unit_scale == 1) 1 else 1000), r2 = summary(f)$r.squared, n = nrow(d))
 }
 slope_end <- if (!is.null(vt2)) vt2$t else test_end_s
-sl_vt2  <- slope_fit(slope_end)                                # course method: start of the test to VT2
+sl_vt2  <- slope_fit(slope_end)                                # start of the test to VT2
 sl_peak <- slope_fit(test_end_s)                               # FRIEND method: start to peak
 slope_band <- if (is.null(rsl)) "–" else band_of(sl_vt2[["slope"]], rsl$cuts, rsl$pcts)
 
-# Metabolic: RER against relative intensity (metabolic response and RER worksheet)
+# Metabolic: RER against relative intensity
 rer_cross <- NULL; rer_above_min <- NA; rer_above_pct <- NA
 if (has("rer")) {
   rr <- sec[[COLS$rer]]; up <- !is.na(rr) & rr >= 1
@@ -1045,14 +1059,14 @@ if (has("rer")) {
   rer_above_min <- sum(rr > 1, na.rm = TRUE) * dt / 60
   rer_above_pct <- 100 * rer_above_min * 60 / test_end_s
 }
-# Course framework (KIN 4870): RER reaching 1.0 well before VT2 (a dissociation
+# Workbench indices (Crawford): RER reaching 1.0 well before VT2 (a dissociation
 # of the two) is read as better lactate metabolism, and the time spent above VT2
 # as a surrogate of anaerobic capacity. Neither has an established normative range.
 rer_vt2_gap <- if (!is.null(vt2) && !is.null(rer_cross)) vt2$pct - rer_cross$pct else NA   # positive: RER 1.0 comes first
 t_above_vt2 <- if (!is.null(vt2)) (test_end_s - vt2$t) / 60 else NA
 pct_above_vt2 <- 100 * t_above_vt2 * 60 / test_end_s
 
-# Normative comparison table (integrative worksheet, Part 7). The calls are a
+# Normative comparison table. The calls are a
 # mechanical read of each value against its benchmark; the rules are this tool's.
 cmp <- function(x, lo, hi) if (is.na(x)) "–" else if (x < lo) "Below" else if (x > hi) "Above" else "Meets"
 yes_no <- function(ok) if (is.na(ok)) "–" else if (ok) "Meets" else "Below"
@@ -1071,11 +1085,11 @@ norm_tab <- data.frame(
             fmt(ve_peak, 0), fmt(ve_ratio), fmt(sl_vt2[["slope"]], 1)),
   Benchmark = c(if (is.na(vo2_p50)) "50th percentile for age and sex (FRIEND)" else sprintf("50th percentile %.1f (%s, %s; FRIEND)", vo2_p50, sex_lab, rv$age),
                 sprintf("%.1f ± %.1f%% (%s; FRIEND)", vt1_ref[1], vt1_ref[2], if (is.null(SEX)) "all adults" else sex_lab),
-                "≈ 85–90% (course estimate; no FRIEND reference)",
+                "≈ 85–90% (working estimate; no FRIEND reference)",
                 paste0(if (is.null(vt2)) "At or before VT2" else sprintf("At or before VT2 (%.0f%%)", vt2$pct),
-                       "; the further before VT2, the better the lactate metabolism (course framework)"),
+                       "; the further before VT2, the better the lactate metabolism (Workbench index)"),
                 "No established normative range (descriptive only)",
-                "Surrogate of anaerobic capacity (course framework); no normative range",
+                "Surrogate of anaerobic capacity (Workbench index); no normative range",
                 "≥ 1.10–1.15 (secondary effort marker; protocol dependent)",
                 "≥ 85%", "≥ 80%", "Progressive rise; no early plateau or downturn",
                 "≈ 100% of predicted", if (is.null(rve)) "50th percentile (FRIEND)" else sprintf("50th percentile %d L/min (%s, %s; FRIEND)", rve$cuts[["50"]], sex_lab, rve$age),
@@ -1100,7 +1114,7 @@ norm_tab <- data.frame(
 
 save_fig <- function(plot, name, w = 8, h = 5) {
   f <- file.path(fig_dir, paste0(name, ".png"))
-  ggsave(f, plot, width = w, height = h, dpi = 150, bg = "white")
+  ggsave(f, plot, width = w, height = h, dpi = 150, bg = WB[["cream"]])
   f
 }
 figs <- list()
@@ -1114,8 +1128,8 @@ if (!is.null(hr_raw)) {
   hr_chk <- data.frame(t = df[[time_col]] / 60, hr = hr_raw, status = ifelse(is.na(df[[COLS$hr]]), "Removed", "Kept"))
   hr_chk <- hr_chk[!is.na(hr_chk$hr) & hr_chk$hr > 0, ]
   p_hr <- ggplot(hr_chk, aes(t, hr, colour = status)) + geom_point(size = 1.5) +
-    scale_colour_manual(values = c(Kept = UCM[["black"]], Removed = UCM[["red"]])) +
-    geom_vline(xintercept = BASELINE_LENGTH / 60, colour = UCM[["gray"]]) +
+    scale_colour_manual(values = c(Kept = WB[["black"]], Removed = WB[["red"]])) +
+    geom_vline(xintercept = BASELINE_LENGTH / 60, colour = WB[["gray"]]) +
     labs(x = "Time in the file (min)", y = "Heart rate (bpm)", colour = NULL, title = "Heart rate as recorded",
          subtitle = "Breaths removed as dropouts or spikes in red; gray line: end of baseline") +
     theme_whippr() + theme(legend.position = "top")
@@ -1136,7 +1150,7 @@ figs$indices <- tryCatch({
     ok <- tryCatch({ grDevices::pdf(NULL); on.exit(grDevices::dev.off()); print(p); TRUE }, error = function(e) FALSE)
     if (ok) return(p)
     if (!is.null(p$data) && "pulse" %in% names(p$data))
-      return(ggplot(p$data, aes(time, pulse)) + geom_line(colour = UCM[["red"]], linewidth = 0.8, na.rm = TRUE) +
+      return(ggplot(p$data, aes(time, pulse)) + geom_line(colour = WB[["red"]], linewidth = 0.8, na.rm = TRUE) +
                labs(title = "O2 pulse", subtitle = "10-s averages: VO2 over heart rate",
                     x = "Time (s)", y = "O2 pulse (mL/beat)") + theme_whippr())
     NULL
@@ -1146,7 +1160,7 @@ figs$indices <- tryCatch({
 }, error = function(e) NULL)
 
 # Thresholds
-figs$thresholds <- save_fig(plot_thresholds_ucm(test, vo2_column = COLS$vo2, vco2_column = COLS$vco2,
+figs$thresholds <- save_fig(plot_thresholds_wb(test, vo2_column = COLS$vo2, vco2_column = COLS$vco2,
                                                 ve_column = COLS$ve, peto2_column = COLS$peto2,
                                                 petco2_column = COLS$petco2,
                                                 vo2_get = VO2_GET, vo2_rcp = VO2_RCP), "thresholds", 9, 10)
@@ -1168,9 +1182,8 @@ zone_fig <- function(zones, name, title) {
   if (is.null(zones)) return(NULL)
   n <- nrow(zones)
   zfill <- switch(as.character(n),
-    "5" = c(UCM[["light_gray"]], UCM[["gray"]], UCM[["text_gray"]], UCM[["dark_red"]], UCM[["red"]]),
-    "3" = c(UCM[["light_gray"]], UCM[["dark_red"]], UCM[["red"]]),
-    c(UCM[["light_gray"]], UCM[["dark_red"]]))
+    "3" = c(WB[["gold_tint"]], WB[["tan"]], WB[["cardinal_tint"]]),
+    c(WB[["gold_tint"]], WB[["cardinal_tint"]]))
   hr_trace <- sec[!is.na(sec[[COLS$hr]]), c(time_col, COLS$hr)]; names(hr_trace) <- c("t", "hr")
   ylo <- min(hr_trace$hr, zones$hr_to, na.rm = TRUE) - 10; yhi <- max(hr_peak, hr_trace$hr, na.rm = TRUE) + 5
   bands <- data.frame(ymin = ifelse(is.na(zones$hr_from), ylo, zones$hr_from),
@@ -1188,20 +1201,20 @@ zone_fig <- function(zones, name, title) {
   for (i in rev(seq_len(n))[-1]) bands$ly[i] <- min(bands$ly[i], bands$ly[i + 1] - gap)
   p <- ggplot() +
     geom_rect(data = bands, aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax, fill = Zone), alpha = 0.35) +
-    geom_line(data = hr_trace, aes(t / 60, hr), colour = UCM[["black"]], linewidth = 0.8) +
+    geom_line(data = hr_trace, aes(t / 60, hr), colour = WB[["black"]], linewidth = 0.8) +
     geom_segment(data = bands, aes(x = xmax * 1.005, xend = xmax * 1.015, y = (ymin + ymax) / 2, yend = ly),
-                 colour = UCM[["text_gray"]], linewidth = 0.3) +
+                 colour = WB[["text_gray"]], linewidth = 0.3) +
     geom_text(data = bands, aes(x = xmax * 1.02, y = ly, label = label), hjust = 0, size = 3.2, lineheight = 0.9) +
     scale_fill_manual(values = zfill, guide = "none") +
     scale_x_continuous(expand = expansion(mult = c(0.01, 0.34))) +
     coord_cartesian(ylim = c(ylo, yhi), clip = "off") +
     labs(x = "Time into the test (min)", y = "Heart rate (bpm)", title = title,
-         subtitle = "Heart rate across the test (30-s rolling averages); colored dashes: thresholds; black dashed box: Fatmax zone") +
+         subtitle = "Heart rate across the test (30-s rolling averages); colored dashes: thresholds; brown dashed box: Fatmax zone") +
     theme_whippr()
   if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {   # Fatmax band (heart rates within 10% of the MFO)
     fz_lo <- if (is.finite(fat_zone$hr_lo)) fat_zone$hr_lo else ylo
     p <- p + annotate("rect", xmin = -Inf, xmax = Inf, ymin = fz_lo, ymax = fat_zone$hr_hi, fill = NA,
-                      colour = UCM[["black"]], linetype = "longdash", linewidth = 0.6) +
+                      colour = WB[["black"]], linetype = "longdash", linewidth = 0.6) +
       annotate("text", x = xmax * 0.995, y = fat_zone$hr_hi, label = "Fatmax zone", hjust = 1, vjust = -0.4,
                size = 3, fontface = "bold")
   }
@@ -1219,7 +1232,7 @@ sub_long <- rbind(data.frame(pct = bins$pct_peak, rate = bins$fat_oxidation, Sub
                   data.frame(pct = bins$pct_peak, rate = bins$carbohydrate_oxidation, Substrate = "Carbohydrate"))
 p_sub <- ggplot(sub_long, aes(pct, rate, colour = Substrate)) +
   geom_path(linewidth = 0.8) + geom_point(size = 1.6) +   # a path, in time order
-  scale_colour_manual(values = c(Fat = UCM[["black"]], Carbohydrate = UCM[["red"]])) +
+  scale_colour_manual(values = c(Fat = WB[["black"]], Carbohydrate = WB[["red"]])) +
   labs(x = "VO2 (% of VO2peak)", y = "Oxidation rate (g/min)", colour = NULL,
        title = "Fat and carbohydrate oxidation across the test",
        subtitle = "30-s bins, outliers removed; Jeukendrup and Wallis (2005) equations") +
@@ -1231,16 +1244,16 @@ cross_row <- if (!is.null(fat_markers)) fat_markers[grepl("^Crossover", fat_mark
 en_long <- rbind(data.frame(pct = bins$pct_peak, share = bins$cho_energy, Source = "Carbohydrate"),
                  data.frame(pct = bins$pct_peak, share = bins$fat_energy, Source = "Fat"))
 p_cross <- ggplot(en_long, aes(pct, share, colour = Source)) +
-  geom_hline(yintercept = CROSSOVER_PERCENT, colour = UCM[["gray"]], linewidth = 0.4) +
+  geom_hline(yintercept = CROSSOVER_PERCENT, colour = WB[["gray"]], linewidth = 0.4) +
   geom_path(linewidth = 0.8) + geom_point(size = 1.4) +
-  scale_colour_manual(values = c(Fat = UCM[["black"]], Carbohydrate = UCM[["red"]])) +
+  scale_colour_manual(values = c(Fat = WB[["black"]], Carbohydrate = WB[["red"]])) +
   scale_y_continuous(limits = c(0, 100)) +
   labs(x = "VO2 (% of VO2peak)", y = "Share of energy (%)", colour = NULL,
        title = "Crossover point",
        subtitle = paste0("Where carbohydrate gives ", CROSSOVER_PERCENT, "% of the energy (Brooks and Mercier, 1994); 30-s bins")) +
   theme_whippr() + theme(legend.position = "top")
 if (!is.null(cross_row) && nrow(cross_row) && is.finite(cross_row$pct[1]))
-  p_cross <- p_cross + annotate("point", x = cross_row$pct[1], y = CROSSOVER_PERCENT, size = 3.5, colour = UCM[["red"]]) +
+  p_cross <- p_cross + annotate("point", x = cross_row$pct[1], y = CROSSOVER_PERCENT, size = 3.5, colour = WB[["red"]]) +
     annotate("text", x = cross_row$pct[1], y = CROSSOVER_PERCENT, hjust = -0.12, vjust = 1.8, size = 3.4, fontface = "bold",
              label = sprintf("Crossover: %.0f%% of VO2peak", cross_row$pct[1]))
 figs$crossover <- save_fig(add_thr(p_cross, "pct"), "crossover", 9, 4.8)
@@ -1253,13 +1266,13 @@ if (!is.null(fat_whippr)) {
   mf <- fat_markers[fat_markers$Marker == "Fatmax (MFO)", ]
   pts <- data.frame(pct = bins$pct_peak, fat = bins$fat_oxidation, used = ifelse(bins$rer <= 1, "RER ≤ 1.0 (fitted)", "RER > 1.0"))
   p_fm <- ggplot() +
-    annotate("rect", xmin = zl, xmax = zu, ymin = -Inf, ymax = Inf, fill = UCM[["light_gray"]], alpha = 0.6) +
+    annotate("rect", xmin = zl, xmax = zu, ymin = -Inf, ymax = Inf, fill = WB[["gold_tint"]], alpha = 0.8) +
     geom_point(data = pts, aes(pct, fat, colour = used), size = 2) +
-    geom_line(data = fat_fit, aes(pct, fat), colour = UCM[["red"]], linewidth = 1) +
-    annotate("point", x = mf$pct, y = mf$fat, colour = UCM[["red"]], size = 4) +
+    geom_line(data = fat_fit, aes(pct, fat), colour = WB[["red"]], linewidth = 1) +
+    annotate("point", x = mf$pct, y = mf$fat, colour = WB[["red"]], size = 4) +
     annotate("text", x = mf$pct, y = mf$fat, hjust = -0.08, vjust = -1, size = 3.5, fontface = "bold",
              label = sprintf("MFO %.2f g/min at %.0f%% of VO2peak", mf$fat, mf$pct)) +
-    scale_colour_manual(values = setNames(c(UCM[["black"]], UCM[["gray"]]), c("RER ≤ 1.0 (fitted)", "RER > 1.0"))) +
+    scale_colour_manual(values = setNames(c(WB[["black"]], WB[["gray"]]), c("RER ≤ 1.0 (fitted)", "RER > 1.0"))) +
     scale_y_continuous(expand = expansion(mult = c(0.02, 0.15))) +
     labs(x = "VO2 (% of VO2peak)", y = "Fat oxidation (g/min)", colour = NULL, title = "Maximal fat oxidation (Fatmax)",
          subtitle = "Third-order polynomial through zero (as in whippr's fatmax()); gray band: Fatmax zone, within 10% of the MFO") +
@@ -1267,7 +1280,7 @@ if (!is.null(fat_whippr)) {
   figs$fatmax <- save_fig(add_thr(p_fm, "pct"), "fatmax", 9, 5)
 }
 
-# Course figures (KIN 4870 worksheets). Time is on the cart clock, in minutes,
+# Interpretation figures. Time is on the cart clock, in minutes,
 # as in the exported spreadsheet.
 b10c <- b10_all
 b10c$tm <- t_cart(b10c[[time_col]]) / 60
@@ -1283,11 +1296,11 @@ add_vt <- function(p, x = "tm") {                       # VT1 and VT2 as vertica
   p
 }
 
-# Ventilatory equivalents against time (worksheets, Part 2)
+# Ventilatory equivalents against time
 eq <- rbind(data.frame(tm = b10c$tm, value = b10c[[COLS$ve]] / b10c[[COLS$vo2]] * vo2_unit_scale, Series = "VE/VO2"),
             data.frame(tm = b10c$tm, value = b10c[[COLS$ve]] / b10c[[COLS$vco2]] * vo2_unit_scale, Series = "VE/VCO2"))
 p_eq <- ggplot(eq, aes(tm, value, colour = Series)) + geom_line(linewidth = 0.7) + geom_point(size = 1.2) +
-  scale_colour_manual(values = c("VE/VO2" = UCM[["red"]], "VE/VCO2" = UCM[["black"]])) +
+  scale_colour_manual(values = c("VE/VO2" = WB[["red"]], "VE/VCO2" = WB[["black"]])) +
   labs(x = "Time (min)", y = "Ventilatory equivalent", colour = NULL, title = "Ventilatory equivalents",
        subtitle = "10-s averages, outliers removed; VT1: VE/VO2 rises while VE/VCO2 stays flat; VT2: VE/VCO2 also rises") +
   theme_whippr() + theme(legend.position = "top")
@@ -1297,55 +1310,55 @@ if (has("peto2") && has("petco2")) {
                data.frame(tm = b10c$tm, value = b10c[[COLS$petco2]], Series = "PETCO2"))
   p_pet <- ggplot(pet, aes(tm, value, colour = Series)) + geom_line(linewidth = 0.7) + geom_point(size = 1.2) +
     facet_wrap(~Series, ncol = 2, scales = "free_y") +
-    scale_colour_manual(values = c(PETO2 = UCM[["red"]], PETCO2 = UCM[["black"]]), guide = "none") +
+    scale_colour_manual(values = c(PETO2 = WB[["red"]], PETCO2 = WB[["black"]]), guide = "none") +
     labs(x = "Time (min)", y = "mmHg", title = "End-tidal gases (corroboration)",
          subtitle = "VT1: PETO2 rises while PETCO2 is stable; VT2: PETCO2 falls") +
     theme_whippr()
   figs$petgas <- save_fig(add_vt(p_pet), "end_tidal_time", 9, 4)
 }
 
-# Heart rate and O2 pulse against time (HR and O2 pulse worksheet, Part 6)
+# Heart rate and O2 pulse against time
 if (!is.null(o2p)) {
   hp <- o2p[seq(1, nrow(o2p), by = 5), ]; hp$tm <- t_cart(hp$t) / 60
   k <- max(hp$hr, na.rm = TRUE) / max(hp$o2p, na.rm = TRUE)        # O2 pulse drawn on the right axis
   p_hro2 <- ggplot(hp, aes(tm)) +
     geom_line(aes(y = hr, colour = "Heart rate"), linewidth = 0.8, na.rm = TRUE) +
     geom_line(aes(y = o2p * k, colour = "O2 pulse"), linewidth = 0.8, na.rm = TRUE) +
-    scale_colour_manual(values = c("Heart rate" = UCM[["black"]], "O2 pulse" = UCM[["red"]])) +
+    scale_colour_manual(values = c("Heart rate" = WB[["black"]], "O2 pulse" = WB[["red"]])) +
     scale_y_continuous(name = "Heart rate (bpm)", sec.axis = sec_axis(~ . / k, name = "O2 pulse (mL/beat)")) +
     labs(x = "Time (min)", colour = NULL, title = "Heart rate and O2 pulse",
          subtitle = "30-s rolling averages; O2 pulse = VO2 (mL/min) / heart rate") +
-    theme_whippr() + theme(legend.position = "top", axis.title.y.right = element_text(colour = UCM[["red"]]))
+    theme_whippr() + theme(legend.position = "top", axis.title.y.right = element_text(colour = WB[["red"]]))
   figs$hr_o2p <- save_fig(add_vt(p_hro2), "hr_o2_pulse", 9, 4.8)
 }
 
-# Tidal volume against ventilation, with the FEV1 ceiling and the MVV wall (ventilatory worksheet, Part 7)
+# Tidal volume against ventilation, with the FEV1 ceiling and the MVV wall
 if (has("vt")) {
   vv <- data.frame(ve = br_dat[[COLS$ve]], vt = br_dat[[COLS$vt]])
-  p_vtve <- ggplot(vv, aes(ve, vt)) + geom_point(size = 1.3, colour = UCM[["text_gray"]], alpha = 0.7) +
-    geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = UCM[["red"]], linewidth = 0.9, span = 0.5)
-  if (is.finite(fev1_used)) p_vtve <- p_vtve + geom_hline(yintercept = fev1_used, colour = UCM[["black"]], linewidth = 0.6) +
+  p_vtve <- ggplot(vv, aes(ve, vt)) + geom_point(size = 1.3, colour = WB[["text_gray"]], alpha = 0.7) +
+    geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = WB[["red"]], linewidth = 0.9, span = 0.5)
+  if (is.finite(fev1_used)) p_vtve <- p_vtve + geom_hline(yintercept = fev1_used, colour = WB[["black"]], linewidth = 0.6) +
     annotate("text", x = -Inf, y = fev1_used, hjust = -0.05, vjust = -0.5, size = 3.2,
              label = sprintf("FEV1 ceiling %.2f L (%s)", fev1_used, fev1_src))
-  if (!is.null(MVV)) p_vtve <- p_vtve + geom_vline(xintercept = MVV, colour = UCM[["dark_red"]], linewidth = 0.8) +
-    annotate("text", x = MVV, y = -Inf, hjust = 1.05, vjust = -0.6, size = 3.2, colour = UCM[["dark_red"]],
+  if (!is.null(MVV)) p_vtve <- p_vtve + geom_vline(xintercept = MVV, colour = WB[["dark_red"]], linewidth = 0.8) +
+    annotate("text", x = MVV, y = -Inf, hjust = 1.05, vjust = -0.6, size = 3.2, colour = WB[["dark_red"]],
              label = sprintf("MVV wall %.0f L/min", MVV))
   if (!is.null(thr_pts)) p_vtve <- p_vtve +
-    geom_point(data = thr_pts, aes(ve, vt), shape = 21, fill = thr_col[thr_pts$name], colour = "white", size = 4.5, stroke = 1.2, inherit.aes = FALSE) +
+    geom_point(data = thr_pts, aes(ve, vt), shape = 21, fill = thr_col[thr_pts$name], colour = WB[["cream"]], size = 4.5, stroke = 1.2, inherit.aes = FALSE) +
     geom_label(data = thr_pts, aes(ve, vt, label = label), colour = thr_col[thr_pts$name], vjust = 1.6, size = 3.3,
-               fontface = "bold", label.size = 0, fill = "white", inherit.aes = FALSE)
+               fontface = "bold", label.size = 0, fill = WB[["cream"]], inherit.aes = FALSE)
   p_vtve <- p_vtve + expand_limits(x = c(0, if (is.null(MVV)) NA else MVV * 1.05), y = c(0, if (is.finite(fev1_used)) fev1_used * 1.1 else NA)) +
     labs(x = "Minute ventilation, VE (L/min)", y = "Tidal volume, VT (L)", title = "Tidal volume against minute ventilation",
          subtitle = sprintf("Breaths of the test, outliers removed; MVV = FEV1 x %d", MVV_FACTOR)) + theme_whippr()
   figs$vtve <- save_fig(p_vtve, "vt_ve", 9, 5)
 }
 
-# VE against VCO2 to VT2 (integrative worksheet, Part 5)
+# VE against VCO2 to VT2
 vs <- data.frame(vco2 = br_dat[[COLS$vco2]], ve = br_dat[[COLS$ve]], in_fit = br_dat[[time_col]] <= slope_end)
 p_slope <- ggplot(vs, aes(vco2, ve)) +
   geom_point(aes(colour = in_fit), size = 1.4) +
-  geom_smooth(data = vs[vs$in_fit, ], method = "lm", formula = y ~ x, se = FALSE, colour = UCM[["red"]], linewidth = 1) +
-  scale_colour_manual(values = c(`TRUE` = UCM[["black"]], `FALSE` = UCM[["gray"]]),
+  geom_smooth(data = vs[vs$in_fit, ], method = "lm", formula = y ~ x, se = FALSE, colour = WB[["red"]], linewidth = 1) +
+  scale_colour_manual(values = c(`TRUE` = WB[["black"]], `FALSE` = WB[["gray"]]),
                       labels = c(`TRUE` = if (!is.null(vt2)) "Start of the test to VT2 (fitted)" else "Whole test (fitted)", `FALSE` = "After VT2"), name = NULL) +
   annotate("label", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2, size = 3.5, label.size = 0,
            label = sprintf("Slope %.1f   R² = %.3f", sl_vt2[["slope"]], sl_vt2[["r2"]])) +
@@ -1354,21 +1367,21 @@ p_slope <- ggplot(vs, aes(vco2, ve)) +
   theme_whippr() + theme(legend.position = "top")
 figs$slope <- save_fig(p_slope, "ve_vco2_slope", 9, 4.8)
 
-# RER against relative intensity (metabolic worksheet, Part 8)
+# RER against relative intensity
 if (has("rer")) {
   rb <- data.frame(pct = 100 * br_dat[[COLS$vo2]] / peak$vo2max_absolute, rer = br_dat[[COLS$rer]])
   rl <- data.frame(pct = 100 * sec[[COLS$vo2]] / peak$vo2max_absolute, rer = sec[[COLS$rer]])
   p_rer <- ggplot() +
-    geom_point(data = rb, aes(pct, rer), colour = UCM[["gray"]], size = 1.1) +
-    geom_path(data = rl, aes(pct, rer), colour = UCM[["red"]], linewidth = 0.9, na.rm = TRUE) +
-    geom_hline(yintercept = 1, colour = UCM[["black"]], linewidth = 0.6) +
+    geom_point(data = rb, aes(pct, rer), colour = WB[["gray"]], size = 1.1) +
+    geom_path(data = rl, aes(pct, rer), colour = WB[["red"]], linewidth = 0.9, na.rm = TRUE) +
+    geom_hline(yintercept = 1, colour = WB[["black"]], linewidth = 0.6) +
     annotate("text", x = -Inf, y = 1, hjust = -0.05, vjust = -0.5, size = 3.2, label = "RER = 1.0 (buffering threshold)")
   if (!is.null(thr_pts)) p_rer <- p_rer +
-    geom_point(data = thr_pts, aes(pct, rer), shape = 21, fill = thr_col[thr_pts$name], colour = "white", size = 4.5, stroke = 1.2) +
+    geom_point(data = thr_pts, aes(pct, rer), shape = 21, fill = thr_col[thr_pts$name], colour = WB[["cream"]], size = 4.5, stroke = 1.2) +
     geom_label(data = thr_pts, aes(pct, rer, label = label), colour = thr_col[thr_pts$name], vjust = -0.6, size = 3.3,
-               fontface = "bold", label.size = 0, fill = "white")
+               fontface = "bold", label.size = 0, fill = WB[["cream"]])
   if (!is.null(rer_cross)) p_rer <- p_rer +
-    annotate("point", x = rer_cross$pct, y = 1, shape = 21, size = 4, fill = "white", colour = UCM[["black"]], stroke = 1.2)
+    annotate("point", x = rer_cross$pct, y = 1, shape = 21, size = 4, fill = WB[["cream"]], colour = WB[["black"]], stroke = 1.2)
   p_rer <- p_rer + labs(x = "Relative exercise intensity (% Peak VO2)", y = "Respiratory exchange ratio (RER)",
                         title = "RER against relative intensity",
                         subtitle = "Gray: breaths; red: 30-s rolling average; open circle: where RER crosses 1.0 and stays above it") +
@@ -1447,23 +1460,24 @@ if (!is.null(sec_crit)) write_tab(as.data.frame(sec_crit), "secondary_criteria")
 
 ## ---- 9. HTML report ----------------------------------------------------------------
 
-ucm_gt <- function(x, title = NULL, decimals = 2) {
+wb_gt <- function(x, title = NULL, decimals = 2) {
   g <- gt(x)
   num <- names(x)[vapply(x, is.numeric, logical(1))]
   if (length(num) && !is.na(decimals)) g <- fmt_number(g, columns = all_of(num), decimals = decimals)
   g <- sub_missing(g, missing_text = "–")
   if (!is.null(title)) g <- tab_header(g, title = title)
   g |>
-    tab_options(table.font.names = c("Arial", "Helvetica", "sans-serif"), table.font.size = px(13),
+    tab_options(table.font.names = c("Helvetica Neue", "Arial", "sans-serif"), table.font.size = px(13), table.font.color = WB[["ink"]],
                 table.width = pct(100), heading.align = "left",
-                heading.title.font.size = px(15), heading.title.font.weight = "bold",
-                heading.background.color = "#ffffff",
-                column_labels.background.color = UCM[["black"]], column_labels.font.weight = "bold",
-                table.border.top.color = UCM[["red"]], table.border.top.width = px(3),
-                column_labels.border.bottom.color = UCM[["red"]],
-                table_body.hlines.color = UCM[["light_gray"]],
-                table.border.bottom.color = UCM[["black"]], data_row.padding = px(4)) |>
-    tab_style(style = cell_text(color = "#ffffff"), locations = cells_column_labels()) |>
+                heading.title.font.weight = "bold",
+                table.background.color = WB[["panel"]], heading.background.color = WB[["panel"]],
+                heading.title.font.size = px(16),
+                column_labels.background.color = WB[["brown"]], column_labels.font.weight = "bold",
+                table.border.top.color = WB[["gold"]], table.border.top.width = px(3),
+                column_labels.border.bottom.color = WB[["gold"]],
+                table_body.hlines.color = WB[["rule"]],
+                table.border.bottom.color = WB[["brown"]], data_row.padding = px(4)) |>
+    tab_style(style = cell_text(color = WB[["cream"]]), locations = cells_column_labels()) |>
     as_raw_html(inline_css = !in_browser)   # inlining needs the V8 package, which webR lacks
 }
 img <- function(f, caption = NULL) {
@@ -1511,12 +1525,12 @@ names(ar)[names(ar) == "VO2 at breakpoint"] <- paste0("VO2 at breakpoint (", vo2
 ck <- if (is.null(check_tab)) NULL else transform(check_tab, Passed = ifelse(Passed, "Yes", "No"))
 wt <- ws_thr
 wt$Benchmark <- c(sprintf("%.1f ± %.1f%% Peak VO2 (%s; FRIEND)", vt1_ref[1], vt1_ref[2], if (is.null(SEX)) "all adults" else sex_lab),
-                  "≈ 85–90% Peak VO2 (course estimate)")
+                  "≈ 85–90% Peak VO2 (working estimate)")
 wt$VO2 <- fmt(wt$VO2); wt$`HR (bpm)` <- fmt(wt$`HR (bpm)`, 0); wt$`% Peak VO2` <- fmt(wt$`% Peak VO2`, 0)
 names(wt)[names(wt) == "VO2"] <- paste0("VO2 (", vo2_lab, ")")
 
 zone_html <- function(zt, title) if (is.null(zt)) NULL else
-  HTML(ucm_gt(setNames(zt, sub("^VO2$", paste0("VO2 (", vo2_lab, ")"), names(zt))), title, NA))
+  HTML(wb_gt(setNames(zt, sub("^VO2$", paste0("VO2 (", vo2_lab, ")"), names(zt))), title, NA))
 fat_zone_tab <- if (is.null(fat_zone)) NULL else data.frame(
   Zone = "Fatmax zone (fat-burning zone)",
   `Heart rate (bpm)` = rng(fat_zone$hr_lo, fat_zone$hr_hi),
@@ -1555,7 +1569,7 @@ vent_tab <- data.frame(
             if (is.null(rra)) "–" else paste0(ratio_band, " (", sex_lab, ", ", rra$age, ")")),
   check.names = FALSE)
 slope_tab <- data.frame(
-  Measure = c(paste0("VE/VCO2 slope, start of the test to ", if (!is.null(vt2)) "VT2" else "peak", " (course method)"), "R²", "Breaths in the fit",
+  Measure = c(paste0("VE/VCO2 slope, start of the test to ", if (!is.null(vt2)) "VT2" else "peak", ""), "R²", "Breaths in the fit",
               "Percentile (FRIEND; higher = less efficient)", "VE/VCO2 slope, start to peak (FRIEND method)"),
   Value = c(fmt(sl_vt2[["slope"]], 1), fmt(sl_vt2[["r2"]], 3), fmt(sl_vt2[["n"]], 0),
             if (is.null(rsl)) "–" else paste0(slope_band, " (", sex_lab, ", ", rsl$age, ")"), fmt(sl_peak[["slope"]], 1)),
@@ -1564,8 +1578,8 @@ slope_tab <- data.frame(
 # Metabolic (RER)
 met_tab <- data.frame(
   Measure = c("Peak VO2 used for % Peak VO2", "Peak RER", "RER crosses 1.0 (and stays above it)", "VT2",
-              "Separation of RER 1.0 from VT2 (course: larger = better lactate metabolism)", "Time with RER above 1.0",
-              "Time above VT2 (course: surrogate of anaerobic capacity)"),
+              "Separation of RER 1.0 from VT2 (Workbench index: larger = better lactate metabolism)", "Time with RER above 1.0",
+              "Time above VT2 (Workbench index: surrogate of anaerobic capacity)"),
   Value = c(paste(fmt(peak$vo2max_absolute), vo2_lab, sprintf("(%s)", peak$averaging)), fmt(peak$rer_max),
             if (is.null(rer_cross)) "Does not cross" else sprintf("%.0f%% Peak VO2 (cart clock %s)", rer_cross$pct, mmss(t_cart(rer_cross$t))),
             if (is.null(vt2)) "Not identified" else sprintf("%.0f%% Peak VO2 (cart clock %s)", vt2$pct, mmss(t_cart(vt2$t))),
@@ -1606,7 +1620,7 @@ if (isTRUE(INTERPRET)) {
     add("Thresholds", "VT1", sprintf("%s%% of peak VO2 (FRIEND %.1f ± %.1f%%).", fmt0(vt1$pct), vt1_ref[1], vt1_ref[2]),
         if (vt1$pct < vt1_ref[1] - vt1_ref[2]) "area" else if (vt1$pct > vt1_ref[1] + vt1_ref[2]) "strength" else "typical")
   if (is.null(vt2)) add("Thresholds", "VT2", "Not identifiable on this test.", "data") else
-    add("Thresholds", "VT2", sprintf("%s%% of peak VO2, %s the 85–90%% course estimate.", fmt0(vt2$pct),
+    add("Thresholds", "VT2", sprintf("%s%% of peak VO2, %s the 85–90%% working estimate.", fmt0(vt2$pct),
                                      if (vt2$pct < 85) "below" else if (vt2$pct > 90) "above" else "within"),
         if (vt2$pct < 85) "area" else if (vt2$pct > 90) "strength" else "typical")
 
@@ -1636,16 +1650,16 @@ if (isTRUE(INTERPRET)) {
   }
 
   # Metabolic
-  # Course framework: RER 1.0 well before VT2 = better lactate metabolism; time above VT2 = anaerobic capacity
+  # Workbench indices: RER 1.0 well before VT2 = better lactate metabolism; time above VT2 = anaerobic capacity
   buffer_area <- FALSE; anaer_area <- FALSE
   if (!is.null(vt2)) {
     if (!is.na(rer_vt2_gap)) {
-      add("Metabolic", "RER 1.0 and VT2", sprintf("RER reaches 1.0 at %s%% of peak VO2, %s points %s VT2 (course framework: earlier = better lactate metabolism).",
+      add("Metabolic", "RER 1.0 and VT2", sprintf("RER reaches 1.0 at %s%% of peak VO2, %s points %s VT2 (Workbench index: earlier = better lactate metabolism).",
                                                   fmt0(rer_cross$pct), fmt0(abs(rer_vt2_gap)), if (rer_vt2_gap >= 0) "before" else "after"),
           if (rer_vt2_gap >= 10) "strength" else if (rer_vt2_gap >= 0) "typical" else "area")
       buffer_area <- rer_vt2_gap < 0
     } else add("Metabolic", "RER 1.0 and VT2", "RER does not stay above 1.0, so its relation to VT2 cannot be read.", "check")
-    add("Metabolic", "Time above VT2", sprintf("%.1f min above VT2 (%.0f%% of the test), the course surrogate of anaerobic capacity.", t_above_vt2, pct_above_vt2),
+    add("Metabolic", "Time above VT2", sprintf("%.1f min above VT2 (%.0f%% of the test), the Workbench surrogate of anaerobic capacity.", t_above_vt2, pct_above_vt2),
         if (t_above_vt2 < 2) "area" else if (t_above_vt2 > 4) "strength" else "typical")
     anaer_area <- t_above_vt2 < 2
   }
@@ -1682,8 +1696,8 @@ if (isTRUE(INTERPRET)) {
     if (!is.null(vt2) && vt2$pct < 85) sprintf("VT2 sits at %s%% of peak VO2. Training near and just below VT2 can raise the intensity that can be sustained relative to peak.", fmt0(vt2$pct)),
     if (!is.null(vt1) && vt1$pct < vt1_ref[1] - vt1_ref[2]) sprintf("VT1 at %s%% of peak VO2 is low relative to FRIEND; a larger volume of easy aerobic work develops the aerobic base.", fmt0(vt1$pct)),
     if (is.null(vt1)) "VT1 could not be identified. A repeat test with a ramp protocol and a quiet, seated baseline would allow the easy training zone to be set precisely.",
-    if (buffer_area) sprintf("RER reaches 1.0 only after VT2 (%s points later), which the course framework reads as limited lactate metabolism. Threshold work just below VT2 targets lactate clearance.", fmt0(abs(rer_vt2_gap))),
-    if (anaer_area) sprintf("Only %.1f min was spent above VT2. The course treats this as a surrogate of anaerobic capacity; short, hard efforts above VT2 with full recovery build it.", t_above_vt2),
+    if (buffer_area) sprintf("RER reaches 1.0 only after VT2 (%s points later), which the Workbench indices read as limited lactate metabolism. Threshold work just below VT2 targets lactate clearance.", fmt0(abs(rer_vt2_gap))),
+    if (anaer_area) sprintf("Only %.1f min was spent above VT2. The Workbench indices treat this as a surrogate of anaerobic capacity; short, hard efforts above VT2 with full recovery build it.", t_above_vt2),
     if (!is.na(o2p_pct) && o2p_pct < 90) "Peak O2 pulse is below predicted, which points toward stroke volume (central delivery). Interval training raised stroke volume more than moderate training in Helgerud et al. (2007).",
     if (o2p_pattern %in% c("Plateaus", "Turns downward")) {
       if (!is.na(o2p_pct) && o2p_pct < 90) "O2 pulse also leveled off late in the test, which together with the low peak value supports a stroke volume (central) limitation."
@@ -1698,138 +1712,165 @@ if (isTRUE(INTERPRET)) {
 
   # Suggested starting prescription, in this person's heart rates
   hr_vt1 <- if (!is.null(vt1)) vt1$hr else NA; hr_vt2 <- if (!is.null(vt2)) vt2$hr else NA
-  # Heart rate targets that can be held. Intervals: 90-95% of peak HR (Helgerud
-  # et al., 2007), reached by the end of each repetition because HR lags; the
-  # effort is set by RPE. Threshold work: the lower half of the heavy domain (VT1
-  # to halfway to VT2), with VT2 as a ceiling. Easy work: 10 bpm below VT1, to
-  # allow for heart rate drift during longer sessions.
-  int_lo <- 0.90 * hr_peak; int_hi <- 0.95 * hr_peak
+  # Heart rate targets that can be held. Intervals are 1-min repeats, the
+  # low-volume protocol tested in sedentary middle-aged adults (Hood et al.,
+  # 2011); heart rate lags in such short efforts, so the effort is set by RPE and
+  # heart rate should reach 85-90% of peak by the later repetitions. Threshold
+  # work: the lower half of the heavy domain (VT1 to halfway to VT2), with VT2 as
+  # a ceiling. Easy work: 10 bpm below VT1, to allow for heart rate drift.
+  int_lo <- 0.85 * hr_peak; int_hi <- 0.90 * hr_peak
   thr_lo <- if (is.finite(hr_vt2)) (if (is.finite(hr_vt1)) hr_vt1 else hr_vt2 - 15) else NA
   thr_hi <- if (is.finite(hr_vt2)) (if (is.finite(hr_vt1)) (hr_vt1 + hr_vt2) / 2 else hr_vt2 - 5) else NA
   if (is.finite(thr_hi) && thr_hi - thr_lo < 4) thr_hi <- min(hr_vt2, thr_lo + 4)
   easy_hi <- if (is.finite(hr_vt1)) hr_vt1 - 10 else if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) fat_zone$hr_hi else NA
+  fit_lvl  <- if (low_band) "low" else if (high_band) "high" else "typical"
+  low      <- fit_lvl == "low"
+  easy0    <- c(low = 20, typical = 25, high = 30)[[fit_lvl]]    # min per session in week 1 (3 sessions)
+  wk_cap   <- if (low) 120 else 150                              # weekly aerobic minutes are not raised past this
+  ses_cap  <- if (low) 40 else 45                                # longest single session
+  rnd5     <- function(x) 5 * round(x / 5)
+  hr_txt   <- function(lo, hi) if (is.finite(lo) && is.finite(hi)) paste0(fmt0(lo), "–", fmt0(hi), " bpm") else
+    if (is.finite(hi)) paste0("< ", fmt0(hi), " bpm") else "by RPE"
+  thr_hr   <- if (is.finite(thr_hi)) hr_txt(thr_lo, thr_hi) else NA
+  # Interval weight training (after O'Shea, 1987): each main lift is followed
+  # straight away by a short cardio piece. Endurance days put the piece in the
+  # heavy domain (VT1 to VT2); lactic days put it in the severe domain (above
+  # VT2). The Workbench flags decide which day comes more often: RER 1.0 after VT2
+  # (lactate metabolism) favors endurance days, a short time above VT2
+  # (anaerobic capacity) favors lactic days.
+  e_pri <- buffer_area && !anaer_area; l_pri <- anaer_area && !buffer_area
+  day_type <- if (e_pri) c(`5` = "E", `6` = "E", `7` = "L", `8` = "E", `9` = "E", `10` = "L", `11` = "E") else
+    if (l_pri) c(`5` = "E", `6` = "L", `7` = "L", `8` = "E", `9` = "L", `10` = "L", `11` = "E") else
+    c(`5` = "E", `6` = "L", `7` = "E", `8` = "L", `9` = "E", `10` = "L", `11` = "E")
+  e_piece <- function(w) if (w <= 6) 2 else if (low) 2.5 else if (w >= 10 && e_pri) 4 else 3
+  e_rest  <- if (low) 2 else 1
+  l_dose  <- function(w) if (w <= 7) c(4, 20) else if (w == 8) c(4, 30) else if (w == 9 || low) c(6, 30) else c(6, 45)
+  l_rest  <- if (low) 3 else 2
+  # The test stage that matches each day, for setting the treadmill (staged protocols)
+  stage_of <- function(t) if (PROTOCOL_TYPE == "step" && is.finite(t)) floor(t / STAGE_LENGTH) + 1 else NA
+  top_stage <- stage_of(test_end_s)
+  st_v1 <- if (!is.null(vt1)) stage_of(vt1$t) else NA; st_v2 <- if (!is.null(vt2)) stage_of(vt2$t) else NA
+  st_e <- if (!is.null(vt1) && !is.null(vt2)) stage_of((vt1$t + vt2$t) / 2) else if (!is.null(vt2)) stage_of(vt2$t - 60) else st_v1
+  if (is.finite(st_e) && is.finite(st_v2) && st_e >= st_v2) st_e <- max(st_v2 - 1, if (is.finite(st_v1)) st_v1 else 1)   # keep it below the stage where VT2 fell
+  st_l <- if (is.finite(st_v2)) (if (is.finite(top_stage) && st_v2 + 1 <= top_stage) st_v2 + 1 else st_v2) else NA
+  if (is.finite(st_e) && is.finite(st_l) && st_e >= st_l) st_e <- NA
+  st_e_txt <- if (is.finite(st_e)) sprintf("; about the speed and grade of stage %d of this test", st_e) else ""
+  st_l_txt <- if (is.finite(st_l)) sprintf("; the speed and grade of stage %d of this test%s", st_l, if (st_l > st_v2) " (the stage after VT2)" else " (the stage where VT2 was reached)") else ""
   rx <- data.frame(
-    Component = c("Easy aerobic base", "Threshold work", "High-intensity intervals", "Fat oxidation", "Weekly volume", "Muscular fitness", "Retest"),
+    Component = c("Easy aerobic base", "Interval weight training: endurance day", "Interval weight training: lactic day",
+                  "Main lifts (one barbell)", "Accessory circuit", "Strength day", "Fat oxidation", "Weekly volume", "Retest"),
     Target = c(if (is.finite(easy_hi)) paste0("Below ", fmt0(easy_hi), " bpm", if (!is.finite(hr_vt1)) " (Fatmax zone upper limit, VT1 not identified)" else
                  paste0(" (10 bpm under VT1 at ", fmt0(hr_vt1), " bpm, allowing for drift); weeks 1–4 at ", fmt0(hr_vt1 - 15), "–", fmt0(hr_vt1 - 10),
-                        " bpm (10–15 bpm below VT1); RPE 2–3")) else "–",
-               if (is.finite(thr_hi)) paste0(fmt0(thr_lo), "–", fmt0(thr_hi), " bpm (lower half of the heavy domain; stay under VT2 at ", fmt0(hr_vt2), " bpm); RPE 5–6") else "–",
-               paste0("RPE 7–8; heart rate rises to ", fmt0(int_lo), "–", fmt0(int_hi), " bpm (90–95% of peak) by the end of each repetition"),
+                        " bpm (10–15 bpm below VT1)"), "; RPE 2–3") else "By RPE 2–3",
+               paste0(if (!is.na(thr_hr)) paste0("Heavy domain: ", thr_hr, " (between VT1 and VT2; stay under VT2 at ", fmt0(hr_vt2), " bpm); ") else "VT2 not identified, so by effort: ",
+                      "RPE 5–6", st_e_txt),
+               paste0("Severe domain: RPE 8, hard but not all-out", if (is.finite(hr_vt2)) paste0(" (above VT2 at ", fmt0(hr_vt2), " bpm; heart rate lags in short efforts, so go by effort)") else "",
+                      st_l_txt),
+               "Barbell Romanian deadlift, then barbell back squat; 12–15 reps at RPE 5 on endurance days, 6–8 reps at RPE 6 on lactic days",
+               "Barbell bent-over row, dumbbell bench press (or push-up), dumbbell reverse lunge, kettlebell farmer carry (30 m); 8–12 reps, RPE 5–6",
+               "Barbell back squat, bench press, Romanian deadlift and bent-over row, then dumbbell split squat and a plank; RPE 5–6",
                if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {
                  fz_top <- if (is.finite(easy_hi)) min(fat_zone$hr_hi, easy_hi) else fat_zone$hr_hi
                  paste0(if (is.finite(fat_zone$hr_lo) && fat_zone$hr_lo < fz_top - 5) paste0(fmt0(fat_zone$hr_lo), "–") else "< ", fmt0(fz_top),
                         " bpm (Fatmax zone", if (fz_top < fat_zone$hr_hi) ", capped at the easy limit" else "", ")") } else "–",
-               "At least 150 min per week of moderate or 75 min of vigorous activity, 3–5 days",
-               "2 × 12 repetitions of multi-joint, multiplanar exercises; RPE 5–6", "8–12 weeks"),
-    Dose = c("About 75–80% of sessions; 30–90 min continuous",
-             "1 session per week, e.g. 2–3 × 10–15 min with 3 min easy between",
-             "1–2 sessions per week, e.g. 4 × 4 min with 3 min active recovery",
-             "Longer easy sessions (45–90 min) at a steady heart rate",
-             "Increase volume gradually as the program is tolerated",
-             "3 days per week from week 4; start at 50% of 5-RM and add 5% of 5-RM every 2 weeks",
+               paste0("Build toward ", wk_cap, " min of aerobic exercise per week over 3–4 days"), "8–12 weeks"),
+    Dose = c(sprintf("3 sessions per week to start, %d min each; add about 5 min per session every 1–2 weeks, up to %d min", easy0, ses_cap),
+             paste0(if (e_pri) "From week 5, 2 weeks in 3 (priority: lactate metabolism)" else "From week 5, every other week",
+                    "; after each lift, ", if (low) "2 min building to 2.5 min" else if (e_pri) "2 min building to 3 min, then 4 min in weeks 10–11" else "2 min building to 3 min",
+                    ", 4 pieces in all, ", e_rest, " min easy after each"),
+             paste0(if (l_pri) "From week 6, 2 weeks in 3 (priority: anaerobic capacity)" else "From week 6, every other week",
+                    "; after each lift, 4 × 20 s building to 6 × 30 s", if (!low) ", then 6 × 45 s in weeks 10–11" else "",
+                    ", ", l_rest, " min easy after each", if (low) ", with an optional 30 s walk between the lift and the effort" else ""),
+             "In the interval weight training session, each lift goes straight into a cardio piece: deadlift rounds first, then squat rounds. Start at about 50% of 5-RM on endurance days and 60% on lactic days.",
+             paste0("After the interval rounds, ", if (low) "2 rounds" else "2 rounds building to 3", ", 30–60 s between rounds; drop the last round if the session would pass ", ses_cap, " min"),
+             "1 day per week from week 4; 2 × 12 at about 50% of 5-RM, adding 5% of 5-RM every 2 weeks. The interval weight training session counts as the second resistance day.",
+             "One easy session a week in the Fatmax zone, 30–45 min at a steady heart rate",
+             sprintf("Start at about %d min per week and add about 10 min per week, with lighter weeks 4, 8 and 12", 3 * easy0),
              "Repeat the test on the same protocol to update zones"),
-    Basis = c("Weatherwax et al. (2024); Seiler (2010); Stöggl and Sperlich (2014)", "Weatherwax et al. (2024); Jamnick et al. (2020); Mann et al. (2013)",
-              "Helgerud et al. (2007); Milanović et al. (2015); Iannetta et al. (2023)", "Achten and Jeukendrup (2004)",
-              "Garber et al. (2011)", "Weatherwax et al. (2024); Garber et al. (2011)", "Mann et al. (2013)"),
+    Basis = c("Garber et al. (2011); Weatherwax et al. (2024)", "O'Shea (1987); Weatherwax et al. (2024); Jamnick et al. (2020)",
+              "O'Shea (1987); Gillen et al. (2014); Hood et al. (2011); Wen et al. (2019)", "O'Shea (1987); Weatherwax et al. (2024)",
+              "Weatherwax et al. (2024); Garber et al. (2011)", "Weatherwax et al. (2024); Garber et al. (2011)", "Achten and Jeukendrup (2004)",
+              "Garber et al. (2011); Batacan et al. (2017)", "Mann et al. (2013)"),
     check.names = FALSE)
-  thr_priority <- buffer_area || (!is.null(vt2) && vt2$pct < 85)
-  if (!thr_priority && !is.null(vt2)) { rx$Component[2] <- "Threshold work (optional)"; rx$Dose[2] <- "Optional; 1 session every 2 weeks to maintain, or an easy session instead" }
-  if (buffer_area) rx$Dose[2] <- paste(rx$Dose[2], "(priority: lactate metabolism)")
-  if (anaer_area) rx <- rbind(rx[1:3, ], data.frame(Component = "Anaerobic capacity",
-    Target = "Near-maximal effort (RPE 9); heart rate lags behind, so go by RPE",
-    Dose = "From week 10, 1 session per week, 6–8 × 30 s with 2–3 min easy between",
-    Basis = "Laursen and Jenkins (2002); Gibala et al. (2012)", check.names = FALSE), rx[-(1:3), ])
 
-  # 12-week program. Conservative by design: it starts below the person's
-  # capacity, raises the weekly time by about 10% a week, and steps back in
+  # 12-week program, dosed for the general population. It starts at 3 easy
+  # sessions of 20-30 min, adds about 10 min a week (about 5 min per session
+  # every 1-2 weeks; Garber et al., 2011) up to the weekly cap, and steps back in
   # weeks 4 and 8 (80% of the week before).
-  #   Weeks 1-4   Foundation: easy aerobic work only
-  #   Weeks 5-8   Build: one harder session a week
-  #   Weeks 9-11  Develop: up to two harder sessions a week
+  #   Weeks 1-4   Foundation: easy aerobic work; strength day from week 4
+  #   Weeks 5-11  Build and develop: one interval weight training session a week
   #   Week 12     Consolidate: lighter week (60%) ending in a retest
-  # Starting time depends on the fitness band; intensities are this test's heart
-  # rates, with RPE (0-10) for days when heart rate is unreliable.
-  fit_lvl  <- if (low_band) "low" else if (high_band) "high" else "typical"
-  easy0    <- c(low = 20, typical = 30, high = 40)[[fit_lvl]]    # min per easy session in week 1
-  n_easy0  <- if (fit_lvl == "high") 3 else 2
-  easy_min <- if (fit_lvl == "low") 15 else 20
-  long_cap <- c(low = 60, typical = 75, high = 90)[[fit_lvl]]
+  easy_min <- if (low) 15 else 20
   deload   <- c(4, 8)
-  rnd5     <- function(x) 5 * round(x / 5)
-  hr_txt   <- function(lo, hi) if (is.finite(lo) && is.finite(hi)) paste0(fmt0(lo), "–", fmt0(hi), " bpm") else
-    if (is.finite(hi)) paste0("< ", fmt0(hi), " bpm") else "by RPE"
   easy_hr  <- if (is.finite(easy_hi)) paste0("< ", fmt0(easy_hi), " bpm") else "by RPE"
-  long_hr  <- easy_hr                                            # Fatmax zone, kept below the easy limit
+  fat_hr   <- NA_character_
   if (!is.null(fat_zone) && is.finite(fat_zone$hr_hi)) {
     fz_hi <- if (is.finite(easy_hi)) min(fat_zone$hr_hi, easy_hi) else fat_zone$hr_hi
-    if (!is.finite(fat_zone$hr_lo) || fat_zone$hr_lo < fz_hi - 5) long_hr <- paste(hr_txt(fat_zone$hr_lo, fz_hi), "(Fatmax zone)")
+    if (!is.finite(fat_zone$hr_lo) || fat_zone$hr_lo < fz_hi - 5) fat_hr <- paste(hr_txt(fat_zone$hr_lo, fz_hi), "(Fatmax zone)")
   }
-  thr_hr   <- if (is.finite(thr_hi)) hr_txt(thr_lo, thr_hi) else NA
-  int_hr   <- paste0(hr_txt(int_lo, int_hi), " by the end of each repetition")
-  # interval and threshold progressions (sets x minutes), by week
-  int_plan <- c(`5` = "4 × 2", `7` = "4 × 3", `9` = "4 × 3", `10` = "4 × 4", `11` = "5 × 4", `12` = "3 × 3")
-  thr_plan <- c(`6` = "2 × 8", `8` = "2 × 8", `9` = "3 × 8", `10` = "3 × 10", `11` = "2 × 15")
-  if (fit_lvl == "low") { int_plan <- c(`7` = "4 × 1", `9` = "4 × 2", `11` = "4 × 3", `12` = "3 × 2")
-                          thr_plan <- c(`6` = "2 × 6", `8` = "2 × 6", `10` = "2 × 8", `11` = "2 × 10") }
-  if (!thr_priority) thr_plan <- thr_plan[names(thr_plan) %in% c("6", "8", "10")]    # optional: every other week
-  ana_plan <- if (!anaer_area) character(0) else if (fit_lvl == "low") c(`11` = "4 × 30 s") else c(`10` = "6 × 30 s", `11` = "8 × 30 s")
-  work_min <- function(p) { z <- as.numeric(strsplit(p, " × ")[[1]]); z[1] * z[2] }
-  # weekly time targets
-  target <- numeric(12); target[1] <- n_easy0 * easy0 + easy0 + 10
+  mmss <- function(m) if (m == round(m)) paste(m, "min") else sprintf("%g min", m)
+  pct5 <- function(w, base) base + 5 * min(3, max(0, (w - 4) %/% 2))
+  # One interval weight training session: text, aerobic minutes and whole-session minutes
+  iwt <- function(w, type, light = FALSE) {
+    if (type == "E") {
+      n <- if (light) 2 else 4; p <- if (light) 2 else e_piece(w); lift <- 1
+      cardio <- sprintf("%d × %s (%s, RPE 5–6)", n, mmss(p), if (is.na(thr_hr)) "by effort" else thr_hr)
+      rest <- e_rest; reps <- "12–15"; ld <- pct5(w, 50); per <- p
+    } else {
+      d <- l_dose(w); n <- d[1]; per <- d[2] / 60; lift <- 0.75
+      cardio <- sprintf("%d × %d s (RPE 8, not all-out)", n, d[2])
+      rest <- l_rest; reps <- "6–8"; ld <- pct5(w, 55)
+    }
+    aer <- 10 + n * (per + rest) + 5
+    circ <- if (light) 1 else if (low || w <= 8) 2 else 3
+    whole <- function(k) aer + n * lift + k * 5
+    while (circ > 0 && whole(circ) > ses_cap + 2) circ <- circ - 1
+    txt <- sprintf("Interval weight training, %s day: barbell Romanian deadlift then barbell back squat, %s reps at about %d%% of 5-RM; after each set, %s on the treadmill, %s easy after each; %s (about %d min with warm-up)",
+                   if (type == "E") "endurance" else "lactic", reps, ld,
+                   sub("^\\d+ × ", "", cardio), mmss(rest),
+                   if (circ == 0) "no accessory circuit this week" else sprintf("then %d round%s of the accessory circuit", circ, if (circ > 1) "s" else ""),
+                   rnd5(whole(circ)))
+    txt <- sub("after each set, ", sprintf("%d pieces in all (%d after each lift): ", n, n / 2), txt)
+    list(txt = txt, aer = rnd5(aer), type = type)
+  }
+  target <- numeric(12); target[1] <- 3 * easy0
   for (w in 2:12) target[w] <- if (w %in% deload) 0.8 * target[w - 1] else if (w == 12) 0.6 * target[11] else
-    (if ((w - 1) %in% deload) target[w - 2] else target[w - 1]) * 1.10
-  last_e <- 0; last_l <- 0                                       # easy and long sessions never shrink outside lighter weeks
+    min(wk_cap, (if ((w - 1) %in% deload) target[w - 2] else target[w - 1]) + 10)
   weeks <- lapply(1:12, function(w) {
-    q <- list()                                                  # harder sessions: text and minutes
-    ip <- int_plan[as.character(w)]; tp <- thr_plan[as.character(w)]
-    if (!is.na(ip)) q[[length(q) + 1]] <- list(txt = sprintf("Intervals %s min (RPE 7–8; %s), 2–3 min easy between; 10 min warm-up and cool-down", ip, int_hr),
-                                               min = rnd5(20 + 1.75 * work_min(ip)), type = "I")
-    if (!is.na(tp) && !is.na(thr_hr)) q[[length(q) + 1]] <- list(txt = sprintf("Threshold%s %s min (%s, RPE 5–6), 3 min easy between; 10 min warm-up and cool-down", if (thr_priority) "" else " (optional)", tp, thr_hr),
-                                                                  min = rnd5(20 + 1.3 * work_min(tp)), type = "T")
-    ap <- ana_plan[as.character(w)]
-    if (!is.na(ap)) q[[length(q) + 1]] <- list(txt = sprintf("Anaerobic capacity %s near-maximal (RPE 9), 2–3 min easy between; 15 min warm-up, 10 min cool-down", ap),
-                                               min = rnd5(25 + 3 * as.numeric(sub(" .*", "", ap))), type = "A")
-    if (length(q) > 2) {                                         # at most two harder sessions a week: the anaerobic session
-      drop <- if (buffer_area) "I" else "T"                      # replaces intervals when lactate metabolism is the priority,
-      q <- q[vapply(q, `[[`, "", "type") != drop]                # otherwise threshold work
-    }
-    strides <- w > 4 && w < 12 && !length(q)                     # no harder session this week
-    n_easy <- if (w <= 4) n_easy0 else if (length(q) >= 2 && fit_lvl == "low") 1 else 2
-    rem <- target[w] - sum(vapply(q, `[[`, 0, "min"))
-    if (w == 12) { long <- 0; e <- max(easy_min, rnd5(0.8 * last_e)) } else {
-      long <- min(long_cap, rnd5(0.4 * rem))
-      if (!w %in% deload) long <- max(long, min(last_l, rnd5(0.45 * rem)))   # the long session holds its length when it can
-      e <- max(easy_min, rnd5((rem - long) / (n_easy + strides)))
-      if (!w %in% deload) { last_e <<- e; last_l <<- long }
-    }
+    q <- if (w >= 5 && w <= 11) list(iwt(w, day_type[[as.character(w)]])) else if (w == 12) list(iwt(w, "E", light = TRUE)) else list()
+    hard_min <- sum(vapply(q, `[[`, 0, "aer"))
+    n_easy <- if (w <= 4) 3 else 2
+    e <- max(easy_min, rnd5((target[w] - hard_min) / n_easy))
+    while (e > ses_cap && n_easy < 5) { n_easy <- n_easy + 1; e <- max(easy_min, rnd5((target[w] - hard_min) / n_easy)) }
+    e <- min(e, ses_cap)
+    if (n_easy * e + hard_min > max(wk_cap, target[w]) && e - 5 >= easy_min) e <- e - 5   # never past the weekly cap
     e_hr <- if (w <= 4 && is.finite(hr_vt1)) hr_txt(hr_vt1 - 15, hr_vt1 - 10) else easy_hr    # weeks 1-4: 10-15 bpm below VT1
-    s <- c(rep(sprintf("Easy %d min (%s, RPE 2–3)", e, e_hr), n_easy),
-           if (long > 0) sprintf("Long easy %d min (%s, RPE 3)", long, long_hr),
-           if (strides) sprintf("Easy %d min with 6 × 20 s relaxed strides near the end", e),
+    fat_one <- !is.na(fat_hr) && w < 12
+    s <- c(if (fat_one) sprintf("Easy %d min (%s, RPE 2–3)", e, fat_hr),
+           rep(sprintf("Easy %d min (%s, RPE 2–3)", e, e_hr), n_easy - fat_one),
            vapply(q, `[[`, "", "txt"),
-           if (w >= 4) sprintf("Functional resistance training, 3 days, 2 × 12 repetitions at about %d%% of 5-RM (RPE 5–6)",
-                               50 + 5 * min(3, (w - 4) %/% 2)),
+           if (w >= 4) sprintf("Strength day: barbell back squat, bench press, Romanian deadlift and bent-over row, 2 × 12 at about %d%% of 5-RM (RPE 5–6), then dumbbell split squat and a plank", pct5(w, 50)),
            if (w == 12) "Retest on the same protocol at the end of the week, after 2 easy days")
-    mins <- n_easy * e + long + strides * e + sum(vapply(q, `[[`, 0, "min"))
+    mins <- n_easy * e + hard_min
     phase <- if (w <= 4) "Foundation" else if (w <= 8) "Build" else if (w <= 11) "Develop" else "Consolidate"
     list(week = w, phase = paste0(phase, if (w %in% deload) " (lighter week)" else if (w == 12) " (lighter week, retest)" else ""),
          sessions = s, minutes = mins)
   })
   program <- data.frame(Week = vapply(weeks, `[[`, 0, "week"), Phase = vapply(weeks, `[[`, "", "phase"),
                         Sessions = vapply(weeks, function(z) paste(z$sessions, collapse = " | "), ""),
-                        `Total time (min)` = vapply(weeks, `[[`, 0, "minutes"), check.names = FALSE)
+                        `Aerobic time (min)` = vapply(weeks, `[[`, 0, "minutes"), check.names = FALSE)
   program_notes <- c(
-    sprintf("Built for the %s fitness band of this test, starting at about %d min a week and rising about 10%% a week, with lighter weeks 4, 8 and 12.", fit_lvl, rnd5(target[1])),
-    "Move to the next week only when the current week felt manageable; repeat a week after illness, poor sleep or unusual fatigue.",
-    "Keep at least one easy day or rest day between the harder sessions.",
-    if (is.na(thr_hr)) "VT2 was not identified, so the program has no threshold sessions; add them after a retest." else NULL,
-    if (buffer_area) "Threshold sessions are the priority for this person (course framework: RER 1.0 comes after VT2)." else NULL,
-    if (anaer_area) paste0("Anaerobic capacity sessions (course framework: short time above VT2) take the place of the ", if (buffer_area) "interval" else "threshold",
-                           " session in the weeks they appear, so no week has more than two harder sessions.") else NULL,
+    sprintf("Built for the %s fitness band of this test. Aerobic time starts at about %d min a week and rises about 10 min a week (about 5 min per session every 1–2 weeks; Garber et al., 2011), up to %d min a week, with lighter weeks 4, 8 and 12. No session runs longer than %d min. The weekly totals count aerobic time (easy sessions, and the warm-up, cardio pieces and recoveries of the interval weight training session), not lifting.",
+            fit_lvl, rnd5(target[1]), wk_cap, ses_cap),
+    "Interval weight training follows O'Shea (1987): each main lift goes straight into a cardio piece. Endurance days put the piece in the heavy domain between VT1 and VT2; lactic days put it above VT2. The doses are cut to general-population levels: endurance pieces of 2–3 min, and lactic efforts of 20–45 s with at least 1:3 work to rest, so a session holds no more than about 5 min of severe-domain work (Gillen et al., 2014; Wen et al., 2019).",
+    if (e_pri) "Endurance days come 2 weeks in 3 for this person (Workbench indices: RER 1.0 comes after VT2, so lactate metabolism is the priority)." else
+      if (l_pri) "Lactic days come 2 weeks in 3 for this person (Workbench indices: a short time above VT2, so anaerobic capacity is the priority)." else
+      "Endurance and lactic days alternate week by week.",
+    if (is.na(thr_hr)) "VT2 was not identified, so endurance pieces are set by RPE 5–6; set heart rates after a retest." else NULL,
+    if (is.finite(st_e) || is.finite(st_l)) "Treadmill settings refer to the stages of this test. Start at that speed and grade, then adjust up or down so the effort matches the target RPE." else NULL,
+    "One barbell serves the whole session: Romanian deadlift rounds first, then the bar goes in the rack for the back squat rounds, and the circuit uses it for one exercise (the bent-over row). If the empty bar is more than the target load, use dumbbells (dumbbell Romanian deadlift, goblet squat) until it is not.",
+    "Move to the next week only when the current week felt manageable; repeat a week after illness, poor sleep or unusual fatigue. Keep at least one easy day or rest day between the interval weight training session and the strength day.",
     if (!chrono_ok && !is.na(pct_apmhr)) "Heart rate rose less than expected on this test, so use the RPE targets if heart rate seems out of line." else NULL,
-    "The phases are adapted from the threshold-anchored model of Weatherwax et al. (2024). Weeks 1–4 stay 10–15 bpm below VT1, weeks 5–8 add work between VT1 and VT2, and weeks 9–12 add the hardest repetitions. Weatherwax et al. held the last phase at or just above VT2; here that work is set by RPE, with heart rate only as an end-of-repetition check, because heart rate at VT2 drifts away from the metabolic steady state in efforts longer than about 10 min (Iannetta et al., 2023).",
-    "Functional resistance training (for example a lunge matrix, dumbbell squats, step-ups, one-arm cable rows, assisted pull-ups, dumbbell bench press, wood chops and a stability-ball core circuit) starts in week 4, following Weatherwax et al. (2024); body-weight exercises add 5–10% more repetitions to stay at RPE 5–6. The weekly totals count aerobic time only.",
-    if (!thr_priority) "Threshold sessions are optional for this person and appear every other week; replace one with an easy session on a tired week." else NULL,
     "Stop and seek medical advice for chest pain, unusual breathlessness, dizziness or palpitations.")
 
   # Readings matched to the findings (DOIs checked)
@@ -1837,6 +1878,8 @@ if (isTRUE(INTERPRET)) {
   readings <- rbind(
     rd("Garber, C. E., et al. (2011). Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. <i>Medicine & Science in Sports & Exercise, 43</i>(7), 1334-1359.",
        "10.1249/MSS.0b013e318213fefb", "ACSM position stand on frequency, intensity, time and type; the frame for any prescription."),
+    rd("O'Shea, P. (1987). Interval weight training: a scientific approach to cross-training for athletic strength fitness. <i>National Strength & Conditioning Association Journal, 9</i>(2), 53.",
+       "10.1519/0744-0049(1987)009<0053:IWTASA>2.3.CO;2", "The original interval weight training format (a lift followed directly by a cardio piece), used here at general-population doses."),
     rd("Weatherwax, R. M., Nelson, M. C., & Dalleck, L. C. (2024). The impact of personalized versus standardized cardiorespiratory and muscular training on health-related outcomes and rate of responders. <i>Journal of Sports Science and Medicine, 23</i>, 209-218.",
        "10.52082/jssm.2024.209", "Randomized trial in inactive adults: threshold-anchored aerobic training with functional resistance training raised VO2max about twice as much as heart-rate-reserve training, the model for this program."),
     rd("Mann, T., Lamberts, R. P., & Lambert, M. I. (2013). Methods of prescribing relative exercise intensity: physiological and practical considerations. <i>Sports Medicine, 43</i>(7), 613-625.",
@@ -1847,8 +1890,14 @@ if (isTRUE(INTERPRET)) {
        "10.1123/ijspp.5.3.276", "The case for most training below VT1 with a small amount of high intensity."),
     rd("Stöggl, T., & Sperlich, B. (2014). Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. <i>Frontiers in Physiology, 5</i>, 33.",
        "10.3389/fphys.2014.00033", "Training study comparing intensity distributions, including effects on VO2peak and thresholds."),
+    rd("Hood, M. S., Little, J. P., Tarnopolsky, M. A., Myslik, F., & Gibala, M. J. (2011). Low-volume interval training improves muscle oxidative capacity in sedentary adults. <i>Medicine & Science in Sports & Exercise, 43</i>(10), 1849-1856.",
+       "10.1249/MSS.0b013e3182199834", "Low-volume intervals in sedentary middle-aged adults; the basis for keeping the hard work short."),
+    rd("Wen, D., Utesch, T., Wu, J., Robertson, S., Liu, J., Hu, G., & Chen, H. (2019). Effects of different protocols of high intensity interval training for VO2max improvements in adults: a meta-analysis of randomised controlled trials. <i>Journal of Science and Medicine in Sport, 22</i>(8), 941-947.",
+       "10.1016/j.jsams.2019.01.013", "Short, low-volume intervals raise VO2max in the general population; longer intervals and more volume raise it more."),
+    rd("Batacan, R. B., Jr., Duncan, M. J., Dalbo, V. J., Tucker, P. S., & Fenning, A. S. (2017). Effects of high-intensity interval training on cardiometabolic health: a systematic review and meta-analysis of intervention studies. <i>British Journal of Sports Medicine, 51</i>(6), 494-503.",
+       "10.1136/bjsports-2015-095841", "Interval training under and over 12 weeks: effects on VO2max, blood pressure and other health markers in adults."),
     rd("Helgerud, J., et al. (2007). Aerobic high-intensity intervals improve VO2max more than moderate training. <i>Medicine & Science in Sports & Exercise, 39</i>(4), 665-671.",
-       "10.1249/mss.0b013e3180304570", "The 4 × 4 min interval model; gains in VO2max and stroke volume."),
+       "10.1249/mss.0b013e3180304570", "Longer (4 × 4 min) intervals and their gains in VO2max and stroke volume; a next step after this program."),
     rd("Milanović, Z., Sporiš, G., & Weston, M. (2015). Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements. <i>Sports Medicine, 45</i>(10), 1469-1481.",
        "10.1007/s40279-015-0365-0", "Meta-analysis of interval versus continuous training for raising VO2max."),
     rd("Jamnick, N. A., Pettitt, R. W., Granata, C., Pyne, D. B., & Bishop, D. J. (2020). An examination and critique of current methods to determine exercise intensity. <i>Sports Medicine, 50</i>(10), 1729-1756.",
@@ -1861,8 +1910,8 @@ if (isTRUE(INTERPRET)) {
        "10.1080/02640414.2023.2259206", "Why heart rate at VT2 is a poor target for long efforts, and why hard work here is set by effort."),
     rd("Brooks, G. A. (2018). The science and translation of lactate shuttle theory. <i>Cell Metabolism, 27</i>(4), 757-785.",
        "10.1016/j.cmet.2018.03.008", "Lactate as a fuel and signal; background for reading RER 1.0 and VT2 together."),
-    rd("Laursen, P. B., & Jenkins, D. G. (2002). The scientific basis for high-intensity interval training: optimising training programmes and maximising performance in highly trained endurance athletes. <i>Sports Medicine, 32</i>(1), 53-73.",
-       "10.2165/00007256-200232010-00003", "How interval duration and intensity target aerobic versus anaerobic capacity.", anaer_area),
+    rd("Gillen, J. B., Percival, M. E., Skelly, L. E., Martin, B. J., Tan, R. B., Tarnopolsky, M. A., & Gibala, M. J. (2014). Three minutes of all-out intermittent exercise per week increases skeletal muscle oxidative capacity and improves cardiometabolic health. <i>PLoS ONE, 9</i>(11), e111489.",
+       "10.1371/journal.pone.0111489", "A 10-min session with three 20-s efforts in overweight adults; the basis for the short efforts on lactic days."),
     rd("Gibala, M. J., Little, J. P., MacDonald, M. J., & Hawley, J. A. (2012). Physiological adaptations to low-volume, high-intensity interval training in health and disease. <i>Journal of Physiology, 590</i>(5), 1077-1084.",
        "10.1113/jphysiol.2011.224725", "What short, very hard intervals change in muscle and fitness.", anaer_area),
     rd("Lundby, C., Montero, D., & Joyner, M. (2017). Biology of VO2max: looking under the physiology lamp. <i>Acta Physiologica, 220</i>(2), 218-228.",
@@ -1912,54 +1961,56 @@ if (!is.null(interp)) {
 }
 
 css <- sprintf("
-  body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; background: #fff; }
-  .bar { background: %1$s; color: #fff; padding: 20px 48px 16px; border-bottom: 6px solid %2$s; position: relative; }
-  .bar .org { margin: 0 0 4px; color: %3$s; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
-  .bar h1 { margin: 0; font-size: 26px; }
-  .bar .who { margin: 6px 0 0; color: #fff; font-size: 15px; }
-  .pdf { position: absolute; right: 48px; top: 24px; background: %2$s; color: #fff; border: 0; padding: 10px 16px;
-         font: bold 14px Arial, sans-serif; cursor: pointer; border-radius: 3px; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; color: %7$s; margin: 0; background: %8$s; }
+  h1, h2, h3, .card .value { font-family: Georgia, 'Times New Roman', serif; }
+  .bar { background: %1$s; color: %8$s; padding: 20px 48px 16px; border-bottom: 6px solid %9$s; position: relative; }
+  .bar .org { margin: 0 0 4px; color: %9$s; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
+  .bar h1 { margin: 0; font-size: 27px; font-weight: normal; }
+  .bar .who { margin: 6px 0 0; color: %8$s; font-size: 15px; }
+  .pdf { position: absolute; right: 48px; top: 24px; background: %2$s; color: %8$s; border: 0; padding: 10px 16px;
+         font: bold 14px 'Helvetica Neue', Arial, sans-serif; cursor: pointer; border-radius: 3px; }
   .pdf:hover { background: %4$s; }
   .pdfnote { position: absolute; right: 48px; top: 64px; color: %3$s; font-size: 11px; }
-  .tabs { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid %6$s;
+  .tabs { position: sticky; top: 0; z-index: 10; background: %10$s; border-bottom: 1px solid %3$s;
           box-shadow: 0 2px 6px rgba(0,0,0,.08); display: flex; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
   .tabs button { flex: 0 0 auto; background: none; border: 0; border-bottom: 4px solid transparent; padding: 13px 8px 9px;
-                 font: bold 13px Arial, sans-serif; color: %5$s; cursor: pointer; white-space: nowrap; }
+                 font: bold 13px 'Helvetica Neue', Arial, sans-serif; color: %5$s; cursor: pointer; white-space: nowrap; }
   .tabs button .n { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%%; margin-right: 5px;
-                    background: %6$s; color: #fff; font-size: 11px; text-align: center; }
+                    background: %6$s; color: %10$s; font-size: 11px; text-align: center; }
   .tabs button:hover { color: %2$s; }
-  .tabs button.active { color: %1$s; border-bottom-color: %2$s; }
-  .tabs button.active .n { background: %2$s; }
+  .tabs button.active { color: %1$s; border-bottom-color: %9$s; }
+  .tabs button.active .n { background: %1$s; }
   main { max-width: 1060px; margin: 0 auto; padding: 4px 48px 48px; }
   .tab-panel { display: none; } .tab-panel.active { display: block; }
-  h2 { color: %2$s; border-bottom: 2px solid %1$s; padding-bottom: 4px; margin-top: 28px; }
-  h3 { margin: 26px 0 6px; }
+  h2 { color: %1$s; border-bottom: 2px solid %9$s; padding-bottom: 4px; margin-top: 28px; font-weight: normal; font-size: 25px; }
+  h3 { margin: 26px 0 6px; color: %1$s; }
   .lead { color: %5$s; font-size: 14.5px; margin: 6px 0 4px; }
   figure { margin: 16px 0; } figcaption { color: %5$s; font-size: 12.5px; margin-top: 4px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
-  .card { border: 1px solid %6$s; border-top: 4px solid %1$s; padding: 10px 12px; }
+  .card { background: %10$s; border: 1px solid %3$s; border-top: 4px solid %1$s; padding: 10px 12px; }
   .card.accent { border-top-color: %2$s; }
   .card .label { font-size: 11.5px; color: %5$s; text-transform: uppercase; letter-spacing: .4px; }
-  .card .value { font-size: 25px; font-weight: bold; margin: 4px 0 2px; }
+  .card .value { font-size: 26px; font-weight: bold; margin: 4px 0 2px; color: %1$s; }
   .card .value small { font-size: 13px; font-weight: normal; color: %5$s; }
   .card .sub { font-size: 12px; color: %5$s; }
-  .note { background: #f4f4f4; border-left: 5px solid %2$s; padding: 9px 14px; font-size: 13.5px; margin: 10px 0; }
-  code { background: #f1f1f1; padding: 1px 4px; }
+  .note { background: %11$s; border-left: 5px solid %2$s; padding: 9px 14px; font-size: 13.5px; margin: 10px 0; }
+  code { background: %11$s; padding: 1px 4px; }
   ol.refs { font-size: 12.5px; padding-left: 18px; } ol.refs li { margin-bottom: 4px; }
   .note.summary { font-size: 15px; line-height: 1.5; padding: 14px 18px; }
   ul.areas { font-size: 14.5px; line-height: 1.5; padding-left: 20px; } ul.areas li { margin-bottom: 6px; }
   ol.readings { font-size: 13.5px; padding-left: 20px; } ol.readings li { margin-bottom: 10px; }
-  table.program { width: 100%%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; border-top: 3px solid %2$s; }
-  table.program th { background: %1$s; color: #fff; text-align: left; padding: 6px 8px; }
+  table.program { width: 100%%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; border-top: 3px solid %9$s; background: %10$s; }
+  table.program th { background: %1$s; color: %8$s; text-align: left; padding: 6px 8px; }
   table.program td { border-bottom: 1px solid %3$s; padding: 6px 8px; vertical-align: top; }
-  table.program tr.light td { background: #f4f4f4; }
-  table.program td.wk { font-weight: bold; font-size: 16px; color: %2$s; width: 42px; }
+  table.program tr.light td { background: %11$s; }
+  table.program td.wk { font-weight: bold; font-size: 16px; color: %1$s; width: 42px; }
   table.program td.tot { white-space: nowrap; width: 70px; }
   table.program ul { margin: 0; padding-left: 16px; } table.program li { margin-bottom: 2px; }
   ol.readings a { color: %2$s; } ol.readings .why { color: %5$s; font-size: 13px; margin-top: 2px; }
   ul.methods { font-size: 13px; padding-left: 18px; } ul.methods li { margin-bottom: 3px; }
-  footer { color: %5$s; font-size: 12px; border-top: 1px solid %6$s; margin-top: 40px; padding-top: 10px; }
+  footer { color: %5$s; font-size: 12px; border-top: 2px solid %9$s; margin-top: 40px; padding-top: 10px; line-height: 1.5; }
+  a { color: %2$s; }
   @page { size: letter; margin: 0.45in; }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -1971,7 +2022,8 @@ css <- sprintf("
     h2 { break-after: avoid; page-break-after: avoid; }
     figure, table, .card, .note { break-inside: avoid; page-break-inside: avoid; }
   }
-", UCM[["black"]], UCM[["red"]], UCM[["light_gray"]], UCM[["dark_red"]], UCM[["text_gray"]], UCM[["gray"]])
+", WB[["brown"]], WB[["cardinal"]], WB[["rule"]], WB[["dark_cardinal"]], WB[["muted"]], WB[["gray"]],
+   WB[["ink"]], WB[["cream"]], WB[["gold"]], WB[["panel"]], WB[["sand"]])
 
 tab_js <- "
 (function () {
@@ -1998,7 +2050,7 @@ report <- tags$html(
             tags$title(paste(if (is.null(interp)) "CPET report:" else "CPET Interpretation and Prescription Report:", participant)), tags$style(HTML(css))),
   tags$body(
     div(class = "bar",
-        div(class = "org", paste(INSTITUTION, "·", LAB_NAME)),
+        div(class = "org", paste0("CPET Workbench", if (!is.null(LAB_NAME) && nzchar(LAB_NAME)) paste0(" · ", LAB_NAME) else "")),
         tags$h1(if (is.null(interp)) "Cardiopulmonary Exercise Test and Exercise Prescription" else
           "CPET Interpretation and Prescription Report"),
         div(class = "who", paste0(participant, " · ", TEST_DATE, " · ", PROTOCOL_NAME)),
@@ -2007,70 +2059,71 @@ report <- tags$html(
       tags$button(`data-tab` = names(tabs)[i], span(class = "n", i), tabs[[i]]))),
     tags$main(
       panel("glance", "Results at a glance",
-        div(class = "grid", HTML(ucm_gt(participant_tab, "Client")), HTML(ucm_gt(test_tab, "Test"))),
+        div(class = "grid", HTML(wb_gt(participant_tab, "Client")), HTML(wb_gt(test_tab, "Test"))),
         cards,
         if (length(auto_notes)) note(paste(auto_notes, collapse = " ")),
-        HTML(ucm_gt(norm_tab, "Normative comparison", NA)),
+        HTML(wb_gt(norm_tab, "Normative comparison", NA)),
         lead("Each call is a direct read of the value against its benchmark. Values within mean ± 1 SD (VT1), within 85–90% (VT2), ",
              "within ±10% of predicted (O2 pulse) and within the 10th–90th percentile (peak VE/MVV) count as Meets.")),
 
       panel("fitness", "Cardiorespiratory fitness",
-        HTML(ucm_gt(rbind(peak_tab, data.frame(Measure = "FRIEND percentile band (2015 tables, course worksheet)",
+        HTML(wb_gt(rbind(peak_tab, data.frame(Measure = "FRIEND percentile band (2015 reference tables)",
                                                Value = paste0(vo2_band, " (", sex_lab, ", ", if (is.null(rv)) "–" else rv$age, ")"))),
                     paste0("Peak values (", peak$averaging, ")"))),
         img(figs$vo2max),
         img(figs$percentile, "FRIEND reference values (Kaminsky et al., 2022)."),
-        HTML(ucm_gt(avg_table, "Peak VO2 by averaging window (Martin-Rincon et al., 2019; Robergs et al., 2010)", 2)),
+        HTML(wb_gt(avg_table, "Peak VO2 by averaging window (Martin-Rincon et al., 2019; Robergs et al., 2010)", 2)),
         if (!is.null(sec_crit)) {
           sc <- as.data.frame(sec_crit)[, intersect(c("criterion", "value", "cutoff", "met", "rule", "source"), names(sec_crit))]
           sc$value <- ifelse(sc$criterion == "RERmax", sprintf("%.2f", sc$value), sprintf("%.0f", sc$value))
           sc$cutoff <- ifelse(sc$criterion == "RERmax", sprintf("%.2f", sc$cutoff), sprintf("%.0f", sc$cutoff))
           sc$met <- ifelse(sc$met, "Yes", "No"); names(sc) <- tools::toTitleCase(names(sc))
-          HTML(ucm_gt(sc, "Secondary criteria"))
+          HTML(wb_gt(sc, "Secondary criteria"))
         }),
 
       panel("thresholds", "Ventilatory thresholds",
         lead("VT1 is where VE/VO2 begins a sustained rise while VE/VCO2 stays flat (PETO2 rises, PETCO2 is stable). ",
              "VT2 is where VE/VCO2 also rises (PETCO2 falls) (Beaver et al., 1986; Keir et al., 2022)."),
-        HTML(ucm_gt(wt, "VT1 and VT2", NA)),
+        HTML(wb_gt(wt, "VT1 and VT2", NA)),
         img(figs$equivalents), img(figs$petgas),
         tags$h3("How the thresholds were found"),
-        HTML(ucm_gt(ar, "Breakpoints by marker (10-s averages)", NA)),
-        if (!is.null(ck)) HTML(ucm_gt(ck, "Checks", NA)),
+        HTML(wb_gt(ar, "Breakpoints by marker (10-s averages)", NA)),
+        if (!is.null(ck)) HTML(wb_gt(ck, "Checks", NA)),
         img(figs$thresholds, "The same markers plotted against VO2.")),
 
       panel("cardio", "Cardiovascular: heart rate, O2 pulse and chronotropic response",
         lead("Chronotropic response is normal when peak HR is at least 85% of the age-predicted maximum and at least 80% of the HR reserve is used. ",
              "This test: ", if (is.na(pct_apmhr) || is.na(hrr_pct)) "not assessable." else if (chrono_ok) "both criteria met." else "at least one criterion not met."),
-        HTML(ucm_gt(cv_tab, "Heart rate and O2 pulse", NA)),
+        HTML(wb_gt(cv_tab, "Heart rate and O2 pulse", NA)),
         img(figs$hr_o2p),
         lead("O2 pulse reflects stroke volume and the arteriovenous O2 difference together. ",
              "Peak values are the highest 30-s rolling averages.")),
 
       panel("vent", "Ventilatory: VT–VE, breathing reserve and VE/VCO2 slope",
-        HTML(ucm_gt(vent_tab, "Mechanical reserve", NA)),
+        HTML(wb_gt(vent_tab, "Mechanical reserve", NA)),
         img(figs$vtve),
         lead("Breathing reserve and VT–VE show the mechanical room left; the VE/VCO2 slope shows ventilatory efficiency, which does not depend on FEV1 or MVV."),
-        HTML(ucm_gt(slope_tab, "Ventilatory efficiency", NA)),
+        HTML(wb_gt(slope_tab, "Ventilatory efficiency", NA)),
         img(figs$slope)),
 
       panel("rer", "Metabolic: RER and relative intensity",
-        HTML(ucm_gt(met_tab, "RER", NA)),
+        HTML(wb_gt(met_tab, "RER", NA)),
         img(figs$rer),
-        lead("In this course, RER reaching 1.0 well before VT2 (a dissociation of the two) is read as evidence of better lactate metabolism, ",
-             "and the time spent above VT2 as a surrogate of anaerobic capacity. Neither measure, nor time above RER 1.0, has an established normative range.")),
+        lead("The Workbench indices read RER reaching 1.0 well before VT2 (a dissociation of the two) as evidence of better lactate metabolism, ",
+             "and the time spent above VT2 as a surrogate of anaerobic capacity. These are working heuristics developed for the CPET Workbench, not established standards; ",
+             "neither measure, nor time above RER 1.0, has a normative range.")),
 
       panel("fat", "Fat oxidation",
-        if (!is.null(fat_tab)) HTML(ucm_gt(fat_tab, paste0("Fatmax and crossover (", fat_source, ")"), NA)),
+        if (!is.null(fat_tab)) HTML(wb_gt(fat_tab, paste0("Fatmax and crossover (", fat_source, ")"), NA)),
         if (is.null(fat_whippr)) lead("Estimated from the graded test; a staged Fatmax test is preferred (Achten et al., 2002)."),
         img(figs$fatmax), img(figs$crossover), img(figs$substrate),
-        HTML(ucm_gt(sub_tab, "Whole test")),
+        HTML(wb_gt(sub_tab, "Whole test")),
         lead("Substrate rates assume a steady state (Jeukendrup and Wallis, 2005).")),
 
       panel("zones", "Training zones",
         lead("Zone boundaries are the heart rates at which VO2 reached each threshold (30-s rolling averages). ",
              "Heart rate drifts upward during steady exercise (Zuccarelli et al., 2018)."),
-        if (!is.null(fat_zone_tab)) HTML(ucm_gt(fat_zone_tab, "Fat-burning zone (Fatmax band)", NA)),
+        if (!is.null(fat_zone_tab)) HTML(wb_gt(fat_zone_tab, "Fat-burning zone (Fatmax band)", NA)),
         if (!is.null(zone_tab2)) tagList(
           tags$h3("Two-zone model"),
           lead("VT1 was not identifiable, so the zones split at VT2, the boundary between the heavy and severe domains (Jamnick et al., 2020; Keir et al., 2022)."),
@@ -2083,17 +2136,17 @@ report <- tags$html(
       if (!is.null(interp)) panel("interp", "Interpretation",
         div(class = "note summary", HTML(interp$summary)),
         tags$h3("System review"),
-        HTML(ucm_gt(interp$review, NULL, NA)),
-        tags$p(class = "lead", "Ratings follow fixed rules. Strength and Area to improve compare the value with its benchmark; Check marks a value that needs a closer look before drawing a conclusion; Data limitation marks a marker that could not be found in this file. Systems are compared by their number of Area and Check ratings. Under the course framework, RER 1.0 at least 10 points before VT2 is a Strength and after VT2 an Area to improve; time above VT2 under 2 min is an Area to improve and over 4 min a Strength."),
+        HTML(wb_gt(interp$review, NULL, NA)),
+        tags$p(class = "lead", "Ratings follow fixed rules. Strength and Area to improve compare the value with its benchmark; Check marks a value that needs a closer look before drawing a conclusion; Data limitation marks a marker that could not be found in this file. Systems are compared by their number of Area and Check ratings. Under the Workbench indices, RER 1.0 at least 10 points before VT2 is a Strength and after VT2 an Area to improve; time above VT2 under 2 min is an Area to improve and over 4 min a Strength."),
         tags$h3("Areas to improve"),
         tags$ul(class = "areas", lapply(interp$areas, function(a) tags$li(a))),
         tags$h3("Suggested starting prescription"),
-        HTML(ucm_gt(interp$rx, NULL, NA)),
+        HTML(wb_gt(interp$rx, NULL, NA)),
         tags$p(class = "lead", "A starting point to adapt to the person's goals, health history and response to training, after pre-participation screening (Garber et al., 2011). Heart rate drifts upward during long sessions, so pace easy sessions by the low end of each range."),
         tags$h3("12-week program"),
         tags$p(class = "lead", "Starts below capacity and adds a little each week; weeks 4 and 8 are lighter, and week 12 ends with a retest."),
         tags$table(class = "program",
-          tags$thead(tags$tr(tags$th("Week"), tags$th("Phase"), tags$th("Sessions"), tags$th("Total"))),
+          tags$thead(tags$tr(tags$th("Week"), tags$th("Phase"), tags$th("Sessions"), tags$th("Aerobic time"))),
           tags$tbody(lapply(interp$program_weeks, function(z) tags$tr(class = if (grepl("lighter|taper", z$phase)) "light" else NULL,
             tags$td(class = "wk", z$week), tags$td(z$phase),
             tags$td(tags$ul(lapply(z$sessions, tags$li))), tags$td(class = "tot", paste(z$minutes, "min")))))),
@@ -2101,12 +2154,12 @@ report <- tags$html(
         tags$h3("Recommended readings"),
         tags$ol(class = "readings", lapply(seq_len(nrow(interp$readings)), function(i) tags$li(
           HTML(interp$readings$cite[i]), " ",
-          tags$a(href = paste0("https://doi.org/", interp$readings$doi[i]), target = "_blank", paste0("doi:", interp$readings$doi[i])),
+          tags$a(href = paste0("https://doi.org/", utils::URLencode(interp$readings$doi[i])), target = "_blank", paste0("doi:", interp$readings$doi[i])),
           div(class = "why", interp$readings$why[i])))),
         tags$p(class = "lead", "This interpretation is an educational summary generated by rules from one test. It is not a medical diagnosis.")),
 
       panel("data", "Data and methods",
-        HTML(ucm_gt(quality_tab, "Data quality")),
+        HTML(wb_gt(quality_tab, "Data quality")),
         img(figs$outliers), img(figs$hr),
         img(figs$wasserman, "Nine-panel plot. Target values from Glaab and Taube (2022)."),
         tags$h3("Methods"),
@@ -2123,12 +2176,15 @@ report <- tags$html(
           tags$li(paste0("The VE/VCO2 slope is the least-squares slope of breath-by-breath VE on VCO2 from the start of the test to ",
                          if (!is.null(vt2)) "VT2" else "peak", ".")),
           tags$li("Substrate oxidation uses the equations of Jeukendrup and Wallis (2005)."),
-          tags$li("Normative values are those printed on the KIN 4870 worksheets (FRIEND registry).")),
+          tags$li("Normative values come from the FRIEND registry reference tables (Kaminsky et al.; Arena et al.; Vainshelboim et al.).")),
         tags$h3("References"),
         tags$ol(class = "refs", lapply(refs, function(r) tags$li(HTML(r))))),
 
-      tags$footer(paste0(INSTITUTION, " · ", LAB_NAME, ". Generated ", format(Sys.time(), "%Y-%m-%d %H:%M"), " from ",
-                         basename(DATA_FILE), " with whippr ", packageVersion("whippr"), " and R ", getRversion(), "."))
+      tags$footer(
+        div(paste0("CPET Workbench v", WORKBENCH_VERSION, ", developed by Derek A. Crawford, PhD. Generated ", format(Sys.time(), "%Y-%m-%d %H:%M"), " from ",
+                   basename(DATA_FILE), " with whippr ", packageVersion("whippr"), " and R ", getRversion(), ".")),
+        div(paste0("Cite as: Crawford, D. A. (2026). CPET Workbench (Version ", WORKBENCH_VERSION, ") [Computer software]. ",
+                   "Code under the MIT License; interpretation text and rules under CC BY-NC 4.0. Educational use; not a medical diagnosis.")))
     ),
     tags$script(HTML(tab_js))
   )

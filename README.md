@@ -1,8 +1,8 @@
 # CPET Workbench
 
-**KIN 4870 Applied Exercise Physiology, Human Performance Lab, University of Central Missouri**
+**Developed by Derek A. Crawford, PhD · Version 1.0**
 
-The CPET Workbench turns the breath-by-breath export from a metabolic cart into a complete cardiopulmonary exercise test (CPET) report. You upload one file, and the page finds the start of exercise, the peak values and the ventilatory thresholds, along with every measure used in the course worksheets. Nothing needs to be typed in.
+The CPET Workbench turns the breath-by-breath export from a metabolic cart into a complete cardiopulmonary exercise test (CPET) report. You upload one file, and the page finds the start of exercise, the peak values and the ventilatory thresholds, along with the measures used to interpret a test. Nothing needs to be typed in.
 
 There are two versions of the site.
 
@@ -11,7 +11,7 @@ There are two versions of the site.
 | **CPET Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/` | The CPET report, with results, figures and normative comparisons |
 | **CPET Assessment Workbench** | `https://YOURUSERNAME.github.io/cpet-workbench/interpret.html` | The same report, titled the CPET Interpretation and Prescription Report, with an added Interpretation tab |
 
-Your instructor will tell you which one an assignment calls for.
+Use the CPET Workbench for the results alone, and the CPET Assessment Workbench when you also want an interpretation and a starting exercise prescription.
 
 ---
 
@@ -42,7 +42,7 @@ The analysis runs inside your browser through webR, a version of R that runs in 
 
 ### The test
 
-- **A treadmill test with 3-minute stages**, such as the Bruce protocol. The site assumes this protocol. Ramp protocols and cycle tests need the analysis rerun in R with different settings, so check with your instructor first.
+- **A treadmill test with 3-minute stages**, such as the Bruce protocol. The site assumes this protocol. Ramp protocols and cycle tests need the analysis rerun in R with different settings, so check with whoever supervises your testing first.
 - **A standing baseline at the start of the file.** The page finds the start of exercise as the point where VO2 rises and stays above the first 30 seconds of the file. At least 30 seconds of quiet standing before the belt starts makes this reliable. If no start can be found, the page assumes 90 seconds of baseline.
 - **A maximal or near-maximal effort.** Peak values, percentile rankings, chronotropic measures and the interpretation all assume the test ended at volitional exhaustion. A submaximal test still produces a report. The report shows the usual indicators of a maximal effort (peak RER, percent of age-predicted maximal heart rate and a plateau in VO2) so you can judge the effort.
 
@@ -90,9 +90,9 @@ All of the following steps are automatic.
    - *VT2 (respiratory compensation point)* from the ventilatory equivalent for CO2 (VE/VCO2), the end-tidal CO2 pressure (PetCO2) and VE against VCO2.
    - A threshold is accepted only when at least two markers agree, and it is checked against the expected pattern, such as an isocapnic buffering period between the two thresholds.
    - If VT1 cannot be identified, the report says so and uses a two-zone training model split at VT2.
-5. **Computes the course measures.** These include FRIEND percentiles, breathing reserve, the VE/VCO2 slope, O2 pulse and its pattern, chronotropic response, the point where RER crosses 1.0, time above VT2, fat and carbohydrate oxidation, Fatmax and the training zones.
+5. **Computes the interpretive measures.** These include FRIEND percentiles, breathing reserve, the VE/VCO2 slope, O2 pulse and its pattern, chronotropic response, the point where RER crosses 1.0, time above VT2, fat and carbohydrate oxidation, Fatmax and the training zones.
 
-The thresholds are a starting point for your own reading. Always look at the threshold panels and decide whether you agree with them. Your instructor may ask you to defend or revise them.
+The thresholds are a starting point for your own reading. Always look at the threshold panels and decide whether you agree with them. Be ready to defend or revise them.
 
 ---
 
@@ -118,7 +118,13 @@ The Assessment Workbench adds a rule-based interpretation of the results.
 - **Summary of fitness status** and a review of each system, with each measure rated as a Strength, Typical, an Area to improve, Check, or Data limitation.
 - **Areas to improve**, with the evidence behind each.
 - **A starting exercise prescription** with heart rate and RPE targets built from the person's own thresholds.
-- **A 12-week program** that starts conservatively and progresses week to week. It has lighter weeks in weeks 4, 8 and 12 and a retest at the end. Its phases are adapted from the threshold-anchored model of Weatherwax et al. (2024), with functional resistance training from week 4. Work marked "optional" can be replaced with an easy session.
+- **A 12-week program** dosed for the general population and built around interval weight training (after O'Shea, 1987).
+  - **Weeks 1 to 4:** three easy sessions of 20 to 30 minutes a week, with a strength day starting in week 4.
+  - **Weeks 5 to 11:** one interval weight training session a week. Each barbell lift (Romanian deadlift, then back squat) goes straight into a short treadmill piece, followed by an accessory circuit.
+  - **Endurance days** put the treadmill piece between VT1 and VT2 (2 to 3 minutes). **Lactic days** put it above VT2 (20 to 45 seconds with at least three times as much easy recovery). The report gives the matching heart rate, RPE and test stage for each.
+  - The two days alternate. If the Workbench indices flag lactate metabolism or anaerobic capacity (see below), the matching day comes two weeks in three.
+  - Aerobic time rises about 10 minutes a week to about 150 minutes (120 for low fitness). No session runs longer than 45 minutes, and one barbell is enough for every session.
+  - Weeks 4, 8 and 12 are lighter, and the program ends with a retest.
 - **Recommended readings** chosen for the person's profile, each with a working DOI link.
 
 The interpretation follows fixed rules applied to the measured values. It is a structured first draft for learning, not a clinical judgment. Read it critically, check it against the figures, and be ready to explain where you agree or disagree.
@@ -133,11 +139,39 @@ The interpretation follows fixed rules applied to the measured values. It is a s
 | "VO2, VCO2 and VE were not all found" | The file was probably re-saved in Excel or is not the breath-by-breath export. Export the file again from the cart and upload it unedited. |
 | Percentiles, METs or breathing reserve show "–" | Age, sex, height or body mass was missing from the file header. Enter them in the cart software and export again. |
 | No heart rate zones | The file has no heart rate column, or heart rate was lost for most of the test. |
-| A threshold looks wrong | Look at the threshold panels. The automatic choice can miss in noisy data. Discuss it with your instructor, who can rerun the analysis with the thresholds set by hand. |
+| A threshold looks wrong | Look at the threshold panels. The automatic choice can miss in noisy data. Thresholds can be set by hand by running the analysis in R (`engine.R`, section 0). |
 | The page stays on "Loading" | The first load can take up to two minutes on a slow connection. If it takes longer, reload the page. |
+
+---
+
+## The Workbench indices
+
+Two measures in the report are interpretive heuristics developed for the CPET Workbench. They are not established clinical standards, and neither has a normative range.
+
+- **Separation of RER 1.0 from VT2.** RER reaching 1.0 well before VT2 is read as evidence of better lactate metabolism. RER reaching 1.0 only after VT2 is flagged as an area to improve.
+- **Time above VT2.** The time spent above VT2 before the test ends is read as a surrogate of anaerobic capacity. A short time is flagged as an area to improve.
+
+These flags shape the 12-week program. They decide which interval weight training day, endurance or lactic, comes more often.
 
 ---
 
 ## Intended use
 
-The CPET Workbench is a teaching tool for KIN 4870. It applies published methods and reference values to data collected in the Human Performance Lab. It is not a medical device, and its output is not a clinical diagnosis. Abnormal or unexpected findings in a real participant should be referred to a qualified clinician.
+The CPET Workbench is an education and training tool. It applies published methods and reference values to data from a metabolic cart. It is not a medical device, and its output is not a clinical diagnosis. Abnormal or unexpected findings in a real participant should be referred to a qualified clinician.
+
+---
+
+## About
+
+The CPET Workbench was designed and developed by Derek A. Crawford, PhD. The analysis is written in R on the whippr package and runs in the browser through webR.
+
+### How to cite
+
+Crawford, D. A. (2026). *CPET Workbench* (Version 1.0) [Computer software].
+
+### License
+
+- **Code** (`engine.R`, `build_index.R`, `index_template.html`, and the code in `index.html` and `interpret.html`) is released under the MIT License. See `LICENSE`.
+- **Interpretation text and rules** (the wording of the reports, the rating rules, the Workbench indices, the exercise prescription and the 12-week program logic) are released under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). See `LICENSE-CONTENT.md`.
+
+The whippr package, webR and the other R packages the site loads keep their own licenses.
